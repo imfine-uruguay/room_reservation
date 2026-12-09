@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173a30">
+    <title>Cubo Itaú · Room Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <section class="signin-screen" id="signin-screen">
+      <aside class="signin-showcase">
+        <div class="showcase-brand">
+          <svg class="pixel-bot" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Pixel-art room assistant">
+            <rect class="antenna" x="7" y="0" width="2" height="2"/>
+            <rect class="shell" x="6" y="2" width="4" height="1"/>
+            <rect class="shell" x="3" y="3" width="10" height="6"/>
+            <rect class="shell" x="1" y="5" width="2" height="2"/>
+            <rect class="shell" x="13" y="5" width="2" height="2"/>
+            <rect class="face" x="4" y="4" width="8" height="4"/>
+            <rect class="eye" x="5" y="5" width="2" height="2"/>
+            <rect class="eye" x="9" y="5" width="2" height="2"/>
+            <rect class="mouth" x="6" y="7" width="4" height="1"/>
+            <rect class="shell" x="5" y="9" width="6" height="1"/>
+            <rect class="shell" x="6" y="10" width="4" height="2"/>
+            <rect class="shell" x="4" y="12" width="2" height="2"/>
+            <rect class="shell" x="10" y="12" width="2" height="2"/>
+          </svg>
+          <div>
+            <div class="eyebrow">Cubo Itaú</div>
+            <div class="brand-name">Room concierge</div>
+          </div>
+        </div>
+
+        <div class="showcase-copy">
+          <div class="showcase-index">ROOMS · MEETINGS · IDEAS</div>
+          <h2>Make room<br>for <em>great ideas.</em></h2>
+          <p>Thoughtful spaces for the conversations that move work forward. Your room concierge is ready to help.</p>
+        </div>
+        <svg class="room-drawing" viewBox="0 0 240 180" fill="none" aria-hidden="true">
+          <path d="M12 166V57L120 12l108 45v109M42 166V76l78-32 78 32v90M81 166v-52h78v52M0 166h240"/>
+          <path d="M104 166v-33h32v33M57 94h25m76 0h25M120 45v28"/>
+          <circle cx="120" cy="27" r="3" fill="currentColor"/>
+        </svg>
+        <div class="showcase-footer"><span>ROOMS FOR THE WAY YOU WORK</span><span>Created by Yoeny</span></div>
+      </aside>
+
+      <div class="signin-card">
+        <div class="signin-utility">
+          <span class="eyebrow">Member access</span>
+          <span class="private-mark">Private</span>
+        </div>
+        <h1>Welcome back.</h1>
+        <p class="signin-copy">Sign in to find a room, manage a booking, or plan your next meeting.</p>
+        <form id="login-form" method="post">
+          <label class="field-label" for="username">Username</label>
+          <input class="text-field" id="username" name="username" autocomplete="username" required>
+          <label class="field-label" for="password">Password</label>
+          <input class="text-field" id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="primary-button signin-submit" id="login-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          <p class="form-error" id="login-error" role="alert"></p>
+        </form>
+        <p class="signin-note">Your booking assistant is ready when you are.</p>
+      </div>
+    </section>
+
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <svg class="pixel-bot" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <rect class="antenna" x="7" y="0" width="2" height="2"/>
+            <rect class="shell" x="6" y="2" width="4" height="1"/>
+            <rect class="shell" x="3" y="3" width="10" height="6"/>
+            <rect class="shell" x="1" y="5" width="2" height="2"/>
+            <rect class="shell" x="13" y="5" width="2" height="2"/>
+            <rect class="face" x="4" y="4" width="8" height="4"/>
+            <rect class="eye" x="5" y="5" width="2" height="2"/>
+            <rect class="eye" x="9" y="5" width="2" height="2"/>
+            <rect class="mouth" x="6" y="7" width="4" height="1"/>
+            <rect class="shell" x="5" y="9" width="6" height="1"/>
+            <rect class="shell" x="6" y="10" width="4" height="2"/>
+            <rect class="shell" x="4" y="12" width="2" height="2"/>
+            <rect class="shell" x="10" y="12" width="2" height="2"/>
+          </svg>
+          <div>
+            <div class="eyebrow">Cubo Itaú</div>
+            <div class="brand-name">Room assistant</div>
+          </div>
+        </div>
+
+        <div class="sidebar-label">This visit</div>
+        <button class="nav-button active" id="new-chat" type="button"><span class="nav-icon" aria-hidden="true">＋</span>Start a new request</button>
+        <div class="sidebar-label">Room services</div>
+        <button class="nav-button quick-prompt" data-prompt="Check availability for room A on " type="button"><span class="nav-icon" aria-hidden="true">◷</span>Check availability</button>
+        <button class="nav-button quick-prompt" data-prompt="Help me book a meeting room" type="button"><span class="nav-icon" aria-hidden="true">▦</span>Reserve a room</button>
+        <button class="nav-button quick-prompt" data-prompt="Show my latest booking" type="button"><span class="nav-icon" aria-hidden="true">▤</span>Recent reservation</button>
+
+        <div class="sidebar-spacer"></div>
+        <div class="assistant-card">
+          <div class="assistant-card-head">
+            <svg class="pixel-bot" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <rect class="antenna" x="7" y="0" width="2" height="2"/>
+              <rect class="shell" x="6" y="2" width="4" height="1"/>
+              <rect class="shell" x="3" y="3" width="10" height="6"/>
+              <rect class="shell" x="1" y="5" width="2" height="2"/>
+              <rect class="shell" x="13" y="5" width="2" height="2"/>
+              <rect class="face" x="4" y="4" width="8" height="4"/>
+              <rect class="eye" x="5" y="5" width="2" height="2"/>
+              <rect class="eye" x="9" y="5" width="2" height="2"/>
+              <rect class="mouth" x="6" y="7" width="4" height="1"/>
+              <rect class="shell" x="5" y="9" width="6" height="1"/>
+              <rect class="shell" x="6" y="10" width="4" height="2"/>
+              <rect class="shell" x="4" y="12" width="2" height="2"/>
+              <rect class="shell" x="10" y="12" width="2" height="2"/>
+            </svg>
+            <div><strong>Cubo concierge</strong><small>Thoughtful help, on demand</small></div>
+          </div>
+          <p>A considered space starts with a good question. Ask about availability, bookings, or your plans.</p>
+        </div>
+        <div class="account-row">
+          <div class="account-avatar" id="account-avatar">U</div>
+          <div class="account-name" id="account-name">User</div>
+          <button class="logout-button logout-action" type="button">Sign out</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="breadcrumb">Cubo Itaú <span aria-hidden="true">/</span> <strong>Private rooms</strong></div>
+          <div class="topbar-actions">
+            <button class="nav-button topbar-new-chat" id="top-new-chat" type="button">＋ New request</button>
+            <button class="logout-button logout-action topbar-logout" type="button">Sign out</button>
+            <div class="online-status"><span class="online-dot"></span>Concierge available</div>
+          </div>
+        </header>
+        <section class="chat-area" aria-label="Assistant conversation">
+          <div class="welcome-block" id="welcome-block">
+            <svg class="pixel-bot" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <rect class="antenna" x="7" y="0" width="2" height="2"/>
+              <rect class="shell" x="6" y="2" width="4" height="1"/>
+              <rect class="shell" x="3" y="3" width="10" height="6"/>
+              <rect class="shell" x="1" y="5" width="2" height="2"/>
+              <rect class="shell" x="13" y="5" width="2" height="2"/>
+              <rect class="face" x="4" y="4" width="8" height="4"/>
+              <rect class="eye" x="5" y="5" width="2" height="2"/>
+              <rect class="eye" x="9" y="5" width="2" height="2"/>
+              <rect class="mouth" x="6" y="7" width="4" height="1"/>
+              <rect class="shell" x="5" y="9" width="6" height="1"/>
+              <rect class="shell" x="6" y="10" width="4" height="2"/>
+              <rect class="shell" x="4" y="12" width="2" height="2"/>
+              <rect class="shell" x="10" y="12" width="2" height="2"/>
+            </svg>
+            <div class="eyebrow">Your meeting room concierge</div>
+            <h1>Make room for what matters.</h1>
+            <p>Find a space that fits the way your meeting needs to work.</p>
+            <div class="suggestions">
+              <button class="suggestion quick-prompt" data-prompt="Check availability for room A on " type="button"><span class="suggestion-index">01</span><span class="suggestion-title">Find an open room</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
+              <button class="suggestion quick-prompt" data-prompt="Help me book a meeting room" type="button"><span class="suggestion-index">02</span><span class="suggestion-title">Plan a meeting</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
+              <button class="suggestion quick-prompt" data-prompt="Show my latest booking" type="button"><span class="suggestion-index">03</span><span class="suggestion-title">Review a reservation</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+          <div class="messages" id="messages" role="log" aria-live="polite"></div>
+          <div class="composer-wrap">
+            <form class="composer-box" id="chat-form">
+              <textarea class="composer" id="message-input" rows="1" aria-label="Message the assistant" placeholder="Tell me about your meeting..." required></textarea>
+              <button class="primary-button send-button" id="send-button" type="submit" aria-label="Send message"><span aria-hidden="true">↑</span></button>
+            </form>
+            <p class="composer-hint">Enter to send · Shift + Enter for a new line</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const signinScreen = document.getElementById("signin-screen");
+      const appShell = document.getElementById("app-shell");
+      const loginForm = document.getElementById("login-form");
+      const loginButton = document.getElementById("login-button");
+      const loginError = document.getElementById("login-error");
+      const chatForm = document.getElementById("chat-form");
+      const messageInput = document.getElementById("message-input");
+      const sendButton = document.getElementById("send-button");
+      const messages = document.getElementById("messages");
+      const welcomeBlock = document.getElementById("welcome-block");
+      const robotMarkup = document.querySelector(".assistant-card .pixel-bot").outerHTML;
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, {
+          ...options,
+          headers: { "Content-Type": "application/json", ...options.headers },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(data.detail || "Something went wrong. Please try again.");
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      }
+
+      function showApp(displayName) {
+        signinScreen.hidden = true;
+        appShell.hidden = false;
+        document.getElementById("account-name").textContent = displayName;
+        document.getElementById("account-avatar").textContent = (displayName.trim()[0] || "U").toUpperCase();
+        welcomeBlock.hidden = false;
+        messages.replaceChildren();
+        messageInput.focus();
+      }
+
+      function showSignIn() {
+        appShell.hidden = true;
+        signinScreen.hidden = false;
+        messages.replaceChildren();
+        loginForm.reset();
+        loginError.textContent = "";
+      }
+
+      async function loadHistory() {
+        const data = await api("/api/history");
+        messages.replaceChildren();
+        welcomeBlock.hidden = data.messages.length > 0;
+        for (const message of data.messages) {
+          addMessage(message.role, message.content);
+        }
+      }
+
+      function addMessage(role, text, options = {}) {
+        welcomeBlock.hidden = true;
+        const row = document.createElement("article");
+        row.className = `message ${role}${options.error ? " error" : ""}`;
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        if (role === "assistant") {
+          avatar.innerHTML = robotMarkup;
+          avatar.setAttribute("aria-label", "Room assistant");
+        } else {
+          avatar.textContent = (document.getElementById("account-avatar").textContent || "U");
+          avatar.setAttribute("aria-hidden", "true");
+        }
+        const content = document.createElement("div");
+        content.className = "message-content";
+        const label = document.createElement("div");
+        label.className = "message-label";
+        label.textContent = role === "assistant" ? "Room assistant" : "You";
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+        bubble.textContent = text;
+        content.append(label, bubble);
+        row.append(avatar, content);
+        messages.append(row);
+        messages.scrollTop = messages.scrollHeight;
+        return row;
+      }
+
+      function showThinking() {
+        const row = addMessage("assistant", "");
+        row.classList.add("thinking");
+        const bubble = row.querySelector(".message-bubble");
+        bubble.setAttribute("aria-label", "Assistant is thinking");
+        const dots = document.createElement("span");
+        dots.className = "typing-dots";
+        dots.innerHTML = "<i></i><i></i><i></i>";
+        bubble.append(dots);
+        return row;
+      }
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        loginError.textContent = "";
+        loginButton.disabled = true;
+        loginButton.textContent = "Signing in...";
+        const formData = new FormData(loginForm);
+        try {
+          const data = await api("/api/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: formData.get("username"),
+              password: formData.get("password"),
+            }),
+          });
+          showApp(data.display_name);
+          try {
+            await loadHistory();
+          } catch (error) {
+            addMessage("assistant", error.message, { error: true });
+          }
+        } catch (error) {
+          loginError.textContent = error.message;
+        } finally {
+          loginButton.disabled = false;
+          loginButton.innerHTML = 'Sign in <span aria-hidden="true">→</span>';
+        }
+      });
+
+      chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const text = messageInput.value.trim();
+        if (!text || sendButton.disabled) return;
+        addMessage("user", text);
+        messageInput.value = "";
+        messageInput.style.height = "auto";
+        sendButton.disabled = true;
+        const thinking = showThinking();
+        try {
+          const data = await api("/api/chat", {
+            method: "POST",
+            body: JSON.stringify({ message: text }),
+          });
+          thinking.remove();
+          addMessage("assistant", data.reply);
+        } catch (error) {
+          thinking.remove();
+          if (error.status === 401) {
+            showSignIn();
+          } else {
+            addMessage("assistant", error.message, { error: true });
+          }
+        } finally {
+          sendButton.disabled = false;
+          messageInput.focus();
+        }
+      });
+
+      messageInput.addEventListener("input", () => {
+        messageInput.style.height = "auto";
+        messageInput.style.height = `${Math.min(messageInput.scrollHeight, 160)}px`;
+      });
+
+      messageInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+
+      document.querySelectorAll(".quick-prompt").forEach((button) => {
+        button.addEventListener("click", () => {
+          messageInput.value = button.dataset.prompt || "";
+          messageInput.focus();
+          messageInput.setSelectionRange(messageInput.value.length, messageInput.value.length);
+          messageInput.dispatchEvent(new Event("input"));
+        });
+      });
+
+      async function startNewConversation(button) {
+        button.disabled = true;
+        try {
+          await api("/api/conversation/new", { method: "POST" });
+          messages.replaceChildren();
+          welcomeBlock.hidden = false;
+          messageInput.focus();
+        } catch (error) {
+          addMessage("assistant", error.message, { error: true });
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      document.getElementById("new-chat").addEventListener("click", (event) => {
+        startNewConversation(event.currentTarget);
+      });
+      document.getElementById("top-new-chat").addEventListener("click", (event) => {
+        startNewConversation(event.currentTarget);
+      });
+
+      async function signOut() {
+        try {
+          await api("/api/logout", { method: "POST" });
+          showSignIn();
+        } catch (error) {
+          addMessage("assistant", error.message, { error: true });
+        }
+      }
+
+      document.querySelectorAll(".logout-action").forEach((button) => {
+        button.addEventListener("click", signOut);
+      });
+
+      api("/api/session")
+        .then(async (data) => {
+          showApp(data.display_name);
+          await loadHistory();
+        })
+        .catch((error) => {
+          showSignIn();
+          if (error.status !== 401) loginError.textContent = error.message;
+        });
+    </script>
+  </body>
+</html>

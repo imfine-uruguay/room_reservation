@@ -3,6 +3,7 @@ from datetime import date as date_cls
 
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import SQLAlchemyError
 
 from calling_agent.application.dto import CancelBookingRequest, CreateBookingRequest
 from calling_agent.domain.exceptions import BookingDomainError
@@ -12,12 +13,23 @@ from core.logging.logger import setup_logger
 logger = setup_logger(__name__)
 
 _DATETIME_FORMAT = "%Y-%m-%d %H:%M"
+_NO_BOOKINGS_MESSAGE = (
+    "You don't have any active bookings right now. "
+    "Would you like help making a new reservation?"
+)
+
+
+def _system_failure(action: str) -> str:
+    logger.exception("Unexpected error while trying to %s", action)
+    return f"Sorry, I couldn't {action} because of a temporary system error. Please try again."
 
 
 class CreateBookingArgs(BaseModel):
     room_code: str = Field(description="Room letter, one of A, B, C, D, E")
     title: str = Field(description="Short title describing the meeting purpose")
-    attendees: int = Field(description="Number of people attending the meeting")
+    attendees: int = Field(
+        description="Number of people attending; for example, 'two people' or 'dos personas' means 2"
+    )
     start_time: str = Field(description="Booking start time, format 'YYYY-MM-DD HH:MM'")
     end_time: str = Field(description="Booking end time, format 'YYYY-MM-DD HH:MM'")
 
@@ -54,9 +66,8 @@ def build_agent_tools(user_id: str, container: BookingContainer) -> list[Structu
             return f"Could not parse the date/time, use 'YYYY-MM-DD HH:MM': {e}"
         except BookingDomainError as e:
             return f"Booking rejected: {e}"
-        except RuntimeError as e:
-            logger.error(f"Unexpected error creating booking: {e}")
-            return "Sorry, an unexpected error happened while creating the booking."
+        except (RuntimeError, SQLAlchemyError):
+            return _system_failure("create the booking")
 
     def cancel_booking(booking_id: int) -> str:
         try:
@@ -64,9 +75,8 @@ def build_agent_tools(user_id: str, container: BookingContainer) -> list[Structu
             return f"Booking {booking_id} was cancelled."
         except BookingDomainError as e:
             return f"Could not cancel booking: {e}"
-        except RuntimeError as e:
-            logger.error(f"Unexpected error cancelling booking: {e}")
-            return "Sorry, an unexpected error happened while cancelling the booking."
+        except (RuntimeError, SQLAlchemyError):
+            return _system_failure("cancel the booking")
 
     def check_availability(room_code: str, date: str) -> str:
         try:
@@ -82,39 +92,36 @@ def build_agent_tools(user_id: str, container: BookingContainer) -> list[Structu
             return f"Could not parse the date, use 'YYYY-MM-DD': {e}"
         except BookingDomainError as e:
             return f"Could not check availability: {e}"
-        except RuntimeError as e:
-            logger.error(f"Unexpected error checking availability: {e}")
-            return "Sorry, an unexpected error happened while checking availability."
+        except (RuntimeError, SQLAlchemyError):
+            return _system_failure("check room availability")
 
     def list_my_bookings() -> str:
         try:
             bookings = container.list_bookings.execute(user_id)
             if not bookings:
-                return "You have no bookings."
+                return _NO_BOOKINGS_MESSAGE
             lines = [
                 f"id={b.id} room={b.room_code} {b.start_time.strftime(_DATETIME_FORMAT)} -> "
                 f"{b.end_time.strftime('%H:%M')} title='{b.title}' attendees={b.attendees}"
                 for b in bookings
             ]
             return "\n".join(lines)
-        except RuntimeError as e:
-            logger.error(f"Unexpected error listing bookings: {e}")
-            return "Sorry, an unexpected error happened while listing your bookings."
+        except (RuntimeError, SQLAlchemyError):
+            return _system_failure("retrieve your bookings")
 
     def get_latest_booking() -> str:
         try:
             booking = container.list_bookings.execute_latest(user_id)
             if booking is None:
-                return "You have no bookings."
+                return _NO_BOOKINGS_MESSAGE
             return (
                 f"id={booking.id} room={booking.room_code} "
                 f"{booking.start_time.strftime(_DATETIME_FORMAT)} -> "
                 f"{booking.end_time.strftime('%H:%M')} title='{booking.title}' "
                 f"attendees={booking.attendees}"
             )
-        except RuntimeError as e:
-            logger.error(f"Unexpected error getting latest booking: {e}")
-            return "Sorry, an unexpected error happened while getting your latest booking."
+        except (RuntimeError, SQLAlchemyError):
+            return _system_failure("retrieve your latest booking")
 
     return [
         StructuredTool.from_function(

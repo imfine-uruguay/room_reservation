@@ -20,6 +20,8 @@ class _EnvSettings(BaseSettings):
     LLM_MODEL_TEMPERATURE: float
     LLM_MODEL_PROVIDER: str
     LLM_MODEL_API_KEY: str
+    SERVER_HOST: str = "localhost"
+    SERVER_PORT: int = 5030
 
     model_config = SettingsConfigDict(
         env_file=str(_PROJECT_ROOT / ".env"),
@@ -107,3 +109,11 @@ class ConfigManager:
     @classmethod
     def get_llm_model_api_key(cls) -> str:
         return _env.LLM_MODEL_API_KEY
+
+    @classmethod
+    def get_server_host(cls) -> str:
+        return _env.SERVER_HOST
+
+    @classmethod
+    def get_server_port(cls) -> int:
+        return _env.SERVER_PORT

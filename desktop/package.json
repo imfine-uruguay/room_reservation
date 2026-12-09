@@ -1,0 +1,14 @@
+{
+  "name": "cubo-room-assistant-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop app for the Cubo Itaú room assistant",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check electron/main.cjs"
+  },
+  "devDependencies": {
+    "electron": "^45.6.2"
+  }
+}

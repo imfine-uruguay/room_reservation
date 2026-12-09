@@ -9,6 +9,8 @@ wheels/
 # Virtual environments
 .venv
 .env
+desktop/node_modules/
+desktop/dist/
 __pycache__
 logs/
 key.txt

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -14,7 +16,14 @@ def build_agent_for_user(user: User):
     model = build_chat_model()
 
     base_prompt = ConfigManager.get("call_agent.system_prompt", "")
-    system_prompt = f"{base_prompt}\n\nThe active authenticated user is: {user.user_id} ({user.display_name})."
+    current_local_date = datetime.now().astimezone().date().isoformat()
+    system_prompt = (
+        f"{base_prompt}\n\n"
+        f"The current local date is {current_local_date}. Resolve relative dates "
+        "such as today and tomorrow using this date; use YYYY-MM-DD only when "
+        "calling a tool.\n\n"
+        f"The active authenticated user is: {user.user_id} ({user.display_name})."
+    )
 
     return create_agent(
         model=model,

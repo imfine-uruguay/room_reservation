@@ -1,0 +1,175 @@
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+from langgraph.errors import GraphRecursionError
+
+import web_app
+from auth.domain.entities import User
+from auth.domain.exceptions import InvalidCredentialsError
+
+
+class FakeAuthService:
+    def login(self, username: str, password: str) -> User:
+        if username == "user" and password == "pass":
+            return User(user_id="user-1", display_name="User One")
+        raise InvalidCredentialsError("Invalid credentials")
+
+
+class FakeAgent:
+    def __init__(self) -> None:
+        self.messages: dict[str, list] = {}
+        self.configs = []
+        self.fail_with: Exception | None = None
+        self.return_blank = False
+        self.return_tool_fallback = False
+
+    def invoke(self, input_data: dict, config: dict) -> dict:
+        if self.fail_with is not None:
+            raise self.fail_with
+        self.configs.append(config)
+        thread_id = config["configurable"]["thread_id"]
+        thread_messages = self.messages.setdefault(thread_id, [])
+        user_message = input_data["messages"][0]
+        if self.return_tool_fallback:
+            tool_message = SimpleNamespace(
+                type="tool",
+                content=(
+                    "You don't have any active bookings right now. "
+                    "Would you like help making a new reservation?"
+                ),
+            )
+            blank_reply = SimpleNamespace(type="ai", content="")
+            thread_messages.extend([user_message, tool_message, blank_reply])
+            return {"messages": [user_message, tool_message, blank_reply]}
+        if self.return_blank:
+            return {
+                "messages": [
+                    user_message,
+                    SimpleNamespace(type="ai", content=" \n"),
+                ]
+            }
+        thread_messages.append(user_message)
+        reply = SimpleNamespace(type="ai", content=f"Received: {user_message.content}")
+        thread_messages.append(reply)
+        return {"messages": [reply]}
+
+    def get_state(self, config: dict) -> SimpleNamespace:
+        self.configs.append(config)
+        thread_id = config["configurable"]["thread_id"]
+        return SimpleNamespace(values={"messages": self.messages.get(thread_id, []).copy()})
+
+
+@pytest.fixture
+def client(monkeypatch: pytest.MonkeyPatch):
+    agent = FakeAgent()
+    monkeypatch.setattr(web_app, "init_db", lambda: None)
+    monkeypatch.setattr(web_app, "_auth_service", FakeAuthService())
+    monkeypatch.setattr(web_app, "build_agent_for_user", lambda _: agent)
+    web_app._sessions.clear()
+    with TestClient(web_app.app) as test_client:
+        yield test_client, agent
+    web_app._sessions.clear()
+
+
+def test_web_ui_is_served(client) -> None:
+    test_client, _ = client
+    response = test_client.get("/")
+    stylesheet = test_client.get("/static/styles.css")
+
+    assert response.status_code == 200
+    assert "Cubo Itaú" in response.text
+    assert 'id="message-input"' in response.text
+    assert '/static/styles.css' in response.text
+    assert stylesheet.status_code == 200
+    assert "--pine: #173a30" in stylesheet.text
+
+
+def test_chat_requires_login_and_preserves_session_history(client) -> None:
+    test_client, agent = client
+
+    unauthorized = test_client.post("/api/chat", json={"message": "Hello"})
+    assert unauthorized.status_code == 401
+
+    login_response = test_client.post(
+        "/api/login",
+        json={"username": "user", "password": "pass"},
+    )
+    assert login_response.status_code == 200
+    assert "httponly" in login_response.headers["set-cookie"].lower()
+    assert test_client.get("/api/session").json() == {"display_name": "User One"}
+
+    response = test_client.post("/api/chat", json={"message": "Check room A"})
+    assert response.status_code == 200
+    assert response.json() == {"reply": "Received: Check room A"}
+
+    history = test_client.get("/api/history")
+    assert history.json()["messages"] == [
+        {"role": "user", "content": "Check room A"},
+        {"role": "assistant", "content": "Received: Check room A"},
+    ]
+
+    original_thread_id = agent.configs[0]["configurable"]["thread_id"]
+    assert test_client.post("/api/conversation/new").status_code == 200
+    assert test_client.get("/api/history").json() == {"messages": []}
+
+    assert test_client.post("/api/chat", json={"message": "Hello again"}).status_code == 200
+    next_thread_id = agent.configs[-1]["configurable"]["thread_id"]
+    assert next_thread_id != original_thread_id
+
+    assert test_client.post("/api/logout").status_code == 200
+    assert test_client.get("/api/session").status_code == 401
+
+
+def test_invalid_credentials_do_not_create_a_session(client) -> None:
+    test_client, _ = client
+
+    response = test_client.post(
+        "/api/login",
+        json={"username": "wrong", "password": "credentials"},
+    )
+
+    assert response.status_code == 401
+    assert test_client.get("/api/session").status_code == 401
+
+
+def test_blank_agent_output_returns_a_visible_error(client) -> None:
+    test_client, agent = client
+    test_client.post("/api/login", json={"username": "user", "password": "pass"})
+    agent.return_blank = True
+
+    response = test_client.post("/api/chat", json={"message": "Show my bookings"})
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == "I couldn't prepare a reply this time. Please try again."
+
+
+def test_chat_uses_booking_tool_message_when_final_agent_message_is_blank(client) -> None:
+    test_client, agent = client
+    test_client.post("/api/login", json={"username": "user", "password": "pass"})
+    agent.return_tool_fallback = True
+
+    response = test_client.post("/api/chat", json={"message": "Show my bookings"})
+
+    assert response.status_code == 200
+    assert response.json()["reply"] == (
+        "You don't have any active bookings right now. "
+        "Would you like help making a new reservation?"
+    )
+    assert test_client.get("/api/history").json()["messages"][-1] == {
+        "role": "assistant",
+        "content": response.json()["reply"],
+    }
+
+
+def test_agent_runtime_failure_returns_a_friendly_error(client) -> None:
+    test_client, agent = client
+    test_client.post("/api/login", json={"username": "user", "password": "pass"})
+    agent.fail_with = GraphRecursionError("agent recursion limit reached")
+
+    response = test_client.post("/api/chat", json={"message": "Show my bookings"})
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == (
+        "The assistant couldn't complete that request. Please try again."
+    )
