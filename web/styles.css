@@ -33,24 +33,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline-offset: 3px;
 }
 
-.pixel-bot { display: block; width: 56px; height: 56px; flex: none; }
-.pixel-bot .shell { fill: var(--brass); }
-.pixel-bot .face { fill: var(--pine-dark); }
-.pixel-bot .eye { fill: #f4e7c5; }
-.pixel-bot .mouth { fill: #f8f2df; }
-.pixel-bot .antenna { fill: #d88965; }
+.app-icon { display: block; width: 56px; height: 56px; flex: none; object-fit: contain; }
 
 .signin-screen {
   display: grid;
-  min-height: 100vh;
+  min-height: calc(100vh - 32px);
   grid-template-columns: minmax(0, 1.08fr) minmax(390px, .92fr);
+  margin: 16px;
+  overflow: hidden;
+  border-radius: 20px;
   background: var(--paper-light);
 }
 
 .signin-showcase {
   position: relative;
   display: flex;
-  min-height: 100vh;
+  min-height: 100%;
   flex-direction: column;
   overflow: hidden;
   padding: 38px clamp(32px, 6vw, 92px) 25px;
@@ -85,7 +83,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 .showcase-brand, .showcase-copy, .showcase-footer, .room-drawing { position: relative; z-index: 1; }
 .showcase-brand { display: flex; align-items: center; gap: 14px; }
-.showcase-brand .pixel-bot { width: 48px; height: 48px; }
+.showcase-brand .app-icon { width: 48px; height: 48px; }
 .showcase-brand .eyebrow { color: #d8bc83; }
 .showcase-brand .brand-name { color: #f7f2e7; }
 .eyebrow {
@@ -126,6 +124,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   align-self: center;
   justify-self: center;
   padding: 46px clamp(30px, 5vw, 72px);
+  border: 1px solid #eee9de;
+  border-radius: 18px;
+  background: #fffefa;
 }
 
 .signin-utility { display: flex; align-items: center; justify-content: space-between; margin-bottom: 65px; }
@@ -147,7 +148,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   min-height: 49px;
   padding: 0 13px;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 10px;
   outline: none;
   background: #fffefa;
   color: var(--ink);
@@ -162,7 +163,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   justify-content: center;
   gap: 14px;
   border: 1px solid var(--pine);
-  border-radius: 3px;
+  border-radius: 10px;
   background: var(--pine);
   color: #fffaf0;
   cursor: pointer;
@@ -182,12 +183,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 .app-shell {
   display: grid;
-  height: 100vh;
-  height: 100dvh;
+  height: calc(100vh - 32px);
+  height: calc(100dvh - 32px);
   min-height: 0;
   grid-template-rows: minmax(0, 1fr);
   grid-template-columns: 248px minmax(0, 1fr);
+  margin: 16px;
   overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgb(32 44 38 / 9%);
 }
 .sidebar {
   display: flex;
@@ -200,7 +204,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 
 .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 0 7px 31px; }
-.sidebar-brand .pixel-bot { width: 40px; height: 40px; }
+.sidebar-brand .app-icon { width: 40px; height: 40px; }
 .sidebar-brand .eyebrow { color: #d9bf85; font-size: 9px; }
 .sidebar-brand .brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 16px; font-weight: 400; }
 .sidebar-label {
@@ -220,7 +224,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   gap: 10px;
   padding: 0 11px;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: 8px;
   background: transparent;
   color: #d1d8ce;
   cursor: pointer;
@@ -235,12 +239,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .sidebar-spacer { flex: 1; }
 .assistant-card { margin-top: 20px; padding: 15px 12px 13px; border-top: 1px solid rgb(230 219 193 / 25%); border-bottom: 1px solid rgb(230 219 193 / 25%); }
 .assistant-card-head { display: flex; align-items: center; gap: 9px; }
-.assistant-card .pixel-bot { width: 34px; height: 34px; }
+.assistant-card .app-icon { width: 34px; height: 34px; }
 .assistant-card strong { display: block; color: #f6f0e3; font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-weight: 400; }
 .assistant-card small { display: block; margin-top: 4px; color: #a7b5a8; font-size: 10px; }
 .assistant-card p { margin: 12px 0 0; color: #bdc8bc; font-size: 10px; line-height: 1.65; }
 .account-row { display: flex; align-items: center; gap: 9px; padding: 15px 5px 0; }
-.account-avatar { display: grid; width: 29px; height: 29px; flex: none; place-items: center; border: 1px solid #718477; border-radius: 50%; color: #f2e8cf; font-family: Georgia, "Times New Roman", serif; font-size: 12px; }
+.account-avatar { display: grid; width: 29px; height: 29px; flex: none; place-items: center; overflow: hidden; border: 1px solid #718477; border-radius: 50%; background: #fffaf0; }
+.account-avatar img { width: 17px; height: 20px; object-fit: contain; }
 .account-name { min-width: 0; flex: 1; overflow: hidden; color: #e9eee5; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .logout-button { border: 0; background: transparent; color: #b8c2b9; cursor: pointer; font-size: 10px; }
 .logout-button:hover { color: #f3d9a1; }
@@ -278,7 +283,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 .welcome-block { position: relative; margin: auto 0 27px; padding: 6px 0 29px; border-bottom: 1px solid var(--line); }
 .welcome-block::before { position: absolute; top: 0; left: 0; width: 38px; height: 2px; background: var(--clay); content: ""; }
-.welcome-block .pixel-bot { width: 58px; height: 58px; margin: 0 0 20px; }
+.welcome-block .app-icon { width: 42px; height: 48px; margin: 0 0 20px; }
 .welcome-block h1 { max-width: 650px; margin: 11px 0 9px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(34px, 5vw, 60px); font-weight: 400; letter-spacing: -.05em; line-height: 1.03; }
 .welcome-block p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
 .suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 23px; }
@@ -290,7 +295,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   gap: 8px;
   padding: 12px 12px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 12px;
   background: var(--paper-light);
   color: var(--ink);
   cursor: pointer;
@@ -306,13 +311,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .message { display: flex; width: min(100%, 780px); align-items: flex-start; gap: 13px; }
 .message.user { align-self: flex-end; flex-direction: row-reverse; }
 .message-avatar { display: grid; width: 35px; height: 35px; flex: none; place-items: center; }
-.message-avatar .pixel-bot { width: 32px; height: 32px; }
-.message.user .message-avatar { border: 1px solid #d1c8b4; border-radius: 50%; color: var(--pine); font-family: Georgia, "Times New Roman", serif; font-size: 12px; }
+.message-icon { width: 31px; height: 34px; object-fit: contain; }
+.message.user .message-avatar { border: 1px solid #d1c8b4; border-radius: 50%; background: #fffaf0; }
+.message.responded .message-icon { width: 20px; height: 22px; }
 .message-content { min-width: 0; max-width: 690px; }
 .message-label { margin: 1px 0 6px; color: #848a80; font-size: 9px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
 .message.user .message-label { text-align: right; }
-.message-bubble { padding: 1px 0 4px; color: #344139; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; white-space: pre-wrap; }
-.message.user .message-bubble { padding: 10px 14px; border: 1px solid #ddd6c9; border-radius: 2px; background: #eae6dc; color: #26342c; }
+.message-bubble { padding: 10px 14px; border: 1px solid #e3dfd5; border-radius: 14px 14px 14px 4px; background: #fffefa; color: #344139; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; white-space: pre-wrap; }
+.message.user .message-bubble { border-color: #ddd6c9; border-radius: 14px 14px 4px 14px; background: #eae6dc; color: #26342c; }
+.message-status { display: block; width: 14px; height: 14px; margin: 3px 1px 0 auto; object-fit: contain; }
 .message.error .message-bubble { color: var(--danger); }
 .typing-dots { display: flex; gap: 5px; padding: 6px 0; }
 .typing-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--clay); animation: breathe 1s infinite ease-in-out; }
@@ -327,7 +334,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   padding: 10px 10px 10px 15px;
   border: 1px solid #c9c4b8;
   border-top: 2px solid var(--pine);
-  border-radius: 2px;
+  border-radius: 14px;
   background: var(--paper-light);
   transition: border-color .16s;
 }
@@ -348,7 +355,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 
 .composer::placeholder { color: #858a81; }
-.send-button { width: 42px; height: 42px; flex: none; }
+.send-button { width: 42px; height: 42px; flex: none; border-radius: 12px; }
 .send-button span { color: #d7bd85; font-size: 17px; line-height: 1; }
 .composer-hint { margin: 8px 0 0; color: #8a8e84; font-size: 9px; text-align: center; }
 
@@ -360,7 +367,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   .app-shell { grid-template-columns: 218px minmax(0, 1fr); }
   .sidebar { padding: 22px 12px 14px; }
   .sidebar-brand { gap: 8px; padding: 0 5px 25px; }
-  .sidebar-brand .pixel-bot { width: 35px; height: 35px; }
+  .sidebar-brand .app-icon { width: 35px; height: 35px; }
   .nav-button { gap: 8px; padding: 0 8px; font-size: 10px; }
   .assistant-card { padding-right: 8px; padding-left: 8px; }
   .assistant-card p { font-size: 9px; }
@@ -370,7 +377,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 @media (max-width: 700px) {
   .signin-screen { grid-template-columns: 1fr; }
   .signin-showcase { min-height: 270px; padding: 22px 24px; }
-  .showcase-brand .pixel-bot { width: 38px; height: 38px; }
+  .showcase-brand .app-icon { width: 38px; height: 38px; }
   .showcase-copy { margin: 32px 0 0; padding: 0 0 23px; }
   .showcase-copy h2 { margin: 12px 0 9px; font-size: 40px; }
   .showcase-copy p { max-width: 300px; margin: 0; font-size: 11px; }
@@ -379,7 +386,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   .showcase-footer { display: none; }
   .signin-card { width: min(100%, 480px); padding: 32px 25px 42px; }
   .signin-utility { margin-bottom: 36px; }
-  .app-shell { grid-template-columns: 1fr; }
+  .app-shell { height: calc(100vh - 16px); height: calc(100dvh - 16px); grid-template-columns: 1fr; margin: 8px; border-radius: 16px; }
   .sidebar { display: none; }
   .topbar { min-height: 58px; padding: 0 16px; }
   .topbar-new-chat { display: inline-flex; }
@@ -390,15 +397,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   .online-dot { width: 8px; height: 8px; }
   .chat-area { min-height: 0; padding: 23px 17px 15px; }
   .welcome-block { margin-bottom: 20px; padding-bottom: 20px; }
-  .welcome-block .pixel-bot { width: 48px; height: 48px; margin-bottom: 14px; }
+  .welcome-block .app-icon { width: 36px; height: 42px; margin-bottom: 14px; }
   .welcome-block h1 { font-size: 38px; }
   .suggestions { grid-template-columns: 1fr; gap: 7px; margin-top: 17px; }
   .suggestion { min-height: 48px; }
   .message { width: 100%; gap: 9px; }
   .message-avatar { width: 29px; height: 29px; }
-  .message-avatar .pixel-bot { width: 27px; height: 27px; }
+  .message-icon { width: 27px; height: 29px; }
   .message-bubble { font-size: 11px; }
   .composer-hint { font-size: 8px; }
+}
+
+@media (max-width: 700px) {
+  .signin-screen { min-height: calc(100vh - 16px); margin: 8px; border-radius: 16px; }
+  .signin-showcase { min-height: 270px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

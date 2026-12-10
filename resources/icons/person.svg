@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <defs>
+    
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.12" />
+    </filter>
+
+    
+    <linearGradient id="userBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#004CC9" />
+      <stop offset="40%" stop-color="#003399" />
+      <stop offset="100%" stop-color="#001640" />
+    </linearGradient>
+
+    <linearGradient id="accentOrange" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF7A00" />
+      <stop offset="100%" stop-color="#EC7000" />
+    </linearGradient>
+  </defs>
+
+  
+  <circle cx="160" cy="160" r="140" fill="#003399" fill-opacity="0.04" />
+
+  
+  <path d="M 72 208
+           C 72 178, 110 166, 160 166
+           C 210 166, 248 178, 248 208
+           L 248 220
+           C 248 238, 228 244, 160 244
+           C 92 244, 72 238, 72 220 Z" fill="url(#accentOrange)" />
+
+  
+  <path d="M 78 214
+           C 78 184, 114 172, 160 172
+           C 206 172, 242 184, 242 214
+           L 242 224
+           C 242 238, 222 244, 160 244
+           C 98 244, 78 238, 78 224 Z" fill="url(#userBlue)" filter="url(#softShadow)" />
+
+  
+  <circle cx="160" cy="116" r="48" fill="url(#userBlue)" filter="url(#softShadow)" />
+</svg>

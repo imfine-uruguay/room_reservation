@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 64 320 372" width="320" height="372">
+  <defs>
+    <linearGradient id="bubbleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#003399" />
+      <stop offset="100%" stop-color="#001640" />
+    </linearGradient>
+    <linearGradient id="headGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A00" />
+      <stop offset="100%" stop-color="#EC7000" />
+    </linearGradient>
+  </defs>
+
+  
+  <line x1="256" y1="128" x2="256" y2="94" stroke="#EC7000" stroke-width="10" stroke-linecap="round" />
+  <circle cx="256" cy="86" r="10" fill="#EC7000" />
+  <path d="M 276 74 A 22 22 0 0 1 276 98" fill="none" stroke="#FFCC00" stroke-width="6" stroke-linecap="round" />
+  <rect x="234" y="124" width="44" height="10" rx="5" fill="#FFCC00" />
+
+  
+  <rect x="148" y="182" width="16" height="44" rx="8" fill="#FFCC00" />
+  <rect x="348" y="182" width="16" height="44" rx="8" fill="#FFCC00" />
+
+  
+  <path d="M 174 236 L 174 206 A 82 82 0 0 1 338 206 L 338 236 Z" fill="url(#headGrad)" />
+
+  
+  <rect x="192" y="176" width="128" height="54" rx="27" fill="#001C54" stroke="#FFCC00" stroke-width="5" />
+  <rect x="222" y="193" width="14" height="22" rx="7" fill="#FFCC00" />
+  <rect x="276" y="193" width="14" height="22" rx="7" fill="#FFCC00" />
+
+  
+  <path d="M 190 248 H 322 A 66 66 0 0 1 388 314 A 66 66 0 0 1 322 380 H 226 L 174 416 L 184 378 A 66 66 0 0 1 124 314 A 66 66 0 0 1 190 248 Z" fill="url(#bubbleGrad)" stroke="#EC7000" stroke-width="14" stroke-linejoin="round" />
+
+  
+  <circle cx="206" cy="314" r="13" fill="#FFCC00" />
+  <circle cx="256" cy="314" r="13" fill="#FFCC00" />
+  <circle cx="306" cy="314" r="13" fill="#FFCC00" />
+</svg>

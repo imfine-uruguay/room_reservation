@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from xml.etree import ElementTree
 
 import pytest
 from fastapi.testclient import TestClient
@@ -76,6 +77,10 @@ def test_web_ui_is_served(client) -> None:
     test_client, _ = client
     response = test_client.get("/")
     stylesheet = test_client.get("/static/styles.css")
+    icons = [
+        test_client.get(f"/icons/{name}.svg")
+        for name in ("myapp", "person", "response", "responsed")
+    ]
 
     assert response.status_code == 200
     assert "Cubo Itaú" in response.text
@@ -83,6 +88,12 @@ def test_web_ui_is_served(client) -> None:
     assert '/static/styles.css' in response.text
     assert stylesheet.status_code == 200
     assert "--pine: #173a30" in stylesheet.text
+    assert all(icon.status_code == 200 for icon in icons)
+    assert all("image/svg+xml" in icon.headers["content-type"] for icon in icons)
+    assert all(
+        ElementTree.fromstring(icon.content).tag == "{http://www.w3.org/2000/svg}svg"
+        for icon in icons
+    )
 
 
 def test_chat_requires_login_and_preserves_session_history(client) -> None:

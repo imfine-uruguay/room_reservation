@@ -31,6 +31,7 @@ logger = setup_logger(__name__)
 _SESSION_COOKIE = "room_assistant_session"
 _SESSION_TTL_SECONDS = 8 * 60 * 60
 _WEB_DIRECTORY = Path(__file__).parent / "web"
+_ICON_DIRECTORY = Path(__file__).parent / "resources" / "icons"
 _INDEX_FILE = _WEB_DIRECTORY / "index.html"
 _auth_service = AuthService(StaticAuthRepository())
 
@@ -64,6 +65,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Cubo Itaú Room Assistant", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=_WEB_DIRECTORY), name="static")
+app.mount("/icons", StaticFiles(directory=_ICON_DIRECTORY), name="icons")
 
 
 def _require_session(request: Request) -> tuple[str, ChatSession]:
