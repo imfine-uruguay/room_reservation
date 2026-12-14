@@ -131,6 +131,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 .signin-utility { display: flex; align-items: center; justify-content: space-between; margin-bottom: 65px; }
 .signin-utility .eyebrow { color: var(--muted); }
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color .16s;
+}
+.back-home:hover { color: var(--brass); }
 .private-mark { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 9px; letter-spacing: .13em; }
 .private-mark::before { width: 6px; height: 6px; border-radius: 50%; background: var(--pine-light); content: ""; }
 .signin-card h1 {
@@ -280,10 +291,26 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .assistant-card strong { display: block; color: #FFFFFF; font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-weight: 400; }
 .assistant-card small { display: block; margin-top: 4px; color: #F4F4F6; font-size: 10px; }
 .assistant-card p { margin: 12px 0 0; color: #F4F4F6; font-size: 10px; line-height: 1.65; }
-.account-row { display: flex; align-items: center; gap: 9px; padding: 15px 5px 0; }
+.account-row {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 15px 5px 0;
+}
 .account-avatar { display: grid; width: 29px; height: 29px; flex: none; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 50%; background: #FFFFFF; }
 .account-avatar img { width: 17px; height: 20px; object-fit: contain; }
 .account-name { min-width: 0; flex: 1; overflow: hidden; color: #F4F4F6; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.account-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 5px;
+}
+.sidebar-back-home { color: #F4F4F6; }
+.sidebar-back-home:hover { color: var(--brass); }
 .logout-button { border: 0; background: transparent; color: #F4F4F6; cursor: pointer; font-size: 10px; }
 .logout-button:hover { color: var(--brass); }
 
@@ -304,6 +331,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .online-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
 .online-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brass); }
 .topbar-actions { display: flex; align-items: center; gap: 16px; }
+.topbar-back-home {
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.topbar-back-home:hover {
+  border-color: var(--brass);
+  background: #FFFFFF;
+  color: var(--brass);
+}
 .topbar-new-chat { display: none; width: auto; min-height: 32px; padding: 0 10px; border-color: var(--line); color: var(--pine); font-size: 9px; }
 .topbar-logout { display: none; }
 
@@ -426,6 +465,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   .app-shell { height: calc(100vh - 16px); height: calc(100dvh - 16px); grid-template-columns: 1fr; margin: 8px; border-radius: 16px; }
   .sidebar { display: none; }
   .topbar { min-height: 58px; padding: 0 16px; }
+  .back-home-label { display: none; }
   .topbar-new-chat { display: inline-flex; }
   .topbar-logout { display: inline; }
   .topbar-actions { gap: 10px; }
