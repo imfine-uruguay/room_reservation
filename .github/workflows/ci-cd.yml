@@ -47,7 +47,7 @@ jobs:
         run: uv run ruff check .
 
       - name: Run tests
-        run: uv run pytest -q
+        run: PYTHONPATH=. uv run pytest -q
 
   deploy-preview:
     name: Deploy preview
