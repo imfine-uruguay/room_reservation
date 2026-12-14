@@ -28,3 +28,6 @@ dependencies = [
 dev = [
     "ruff>=0.17.7",
 ]
+
+[tool.vercel]
+entrypoint = "api.index:app"
