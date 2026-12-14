@@ -26,6 +26,14 @@ jobs:
   ci:
     name: Test and lint
     runs-on: ubuntu-latest
+    env:
+      DB_ENGINE: sqlite
+      SQLITE_DB_PATH: utils/database/call_agent_ai_sqlite.db
+      LLM_MODEL_IN_GROP: test-model
+      LLM_MODEL_URL: http://localhost
+      LLM_MODEL_TEMPERATURE: "0.0"
+      LLM_MODEL_PROVIDER: test
+      LLM_MODEL_API_KEY: test-api-key
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
