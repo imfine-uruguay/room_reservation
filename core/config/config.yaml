@@ -141,9 +141,9 @@ call_agent:
 auth:
   users:
     User1:
-      password: "User1Pass!"
+      password_hash: "pbkdf2_sha256$600000$19ea6279a39a02aa5a990c6c639f7fae$7e07b7bd7084de207135e5d52340f935868b849dee15f11beaa2dd5a764e4369"
       display_name: "User One"
     User2:
-      password: "User2Pass!"
+      password_hash: "pbkdf2_sha256$600000$440c169d7f2a4ad93e61096277014422$715fc600d64556635df9d2247039bcb3a0827ba2d964f20d44a7670bd4f311c6"
       display_name: "User Two"
 

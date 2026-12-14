@@ -9,7 +9,7 @@ from calling_agent.domain.exceptions import (
 )
 from calling_agent.domain.repositories import BookingRepository, RoomRepository
 from calling_agent.domain.rules import BookingRules
-from calling_agent.domain.value_objects import TimeSlot
+from calling_agent.domain.value_objects import Email, TimeSlot
 from core.logging.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -45,6 +45,7 @@ class CreateBookingUseCase:
             raise InvalidClientDataError("Age must be between 1 and 120")
         if package not in allowed_packages:
             raise InvalidClientDataError("The selected package is invalid")
+        email = Email(request.client_email) if request.client_email is not None else None
 
         room = self._room_repo.get_by_code(request.room_code)
         if room is None:
@@ -74,6 +75,7 @@ class CreateBookingUseCase:
             privacy_consent=True,
             consent_version="DHARMA-DATA-v1",
             consented_at=datetime.now(UTC),
+            email=email,
         )
         saved = self._booking_repo.add_with_client(booking, client_profile)
         logger.info(f"Booking created: room={saved.room_code} user={saved.user_id} id={saved.id}")

@@ -9,7 +9,7 @@ from calling_agent.domain.exceptions import (
 )
 from calling_agent.domain.repositories import RoomRepository, WaitlistRepository
 from calling_agent.domain.rules import BookingRules
-from calling_agent.domain.value_objects import TimeSlot
+from calling_agent.domain.value_objects import Email, TimeSlot
 
 
 class JoinWaitlistUseCase:
@@ -47,6 +47,7 @@ class JoinWaitlistUseCase:
             raise InvalidClientDataError("Age must be between 1 and 120")
         if package not in allowed_packages:
             raise InvalidClientDataError("The selected package is invalid")
+        email = Email(request.client_email) if request.client_email is not None else None
 
         room = self._room_repo.get_by_code(request.room_code)
         if room is None:
@@ -76,6 +77,7 @@ class JoinWaitlistUseCase:
             privacy_consent=True,
             consent_version="DHARMA-DATA-v1",
             consented_at=datetime.now(UTC),
+            email=email,
         )
         saved = self._waitlist_repo.add_with_client(entry, client_profile)
         return WaitlistView(**saved.__dict__)

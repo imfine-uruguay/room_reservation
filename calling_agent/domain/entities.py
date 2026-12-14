@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from calling_agent.domain.value_objects import Email
+
 
 @dataclass(frozen=True)
 class Room:
@@ -37,6 +39,7 @@ class ClientProfile:
     privacy_consent: bool
     consent_version: str
     consented_at: datetime
+    email: Email | None = None
 
 
 @dataclass

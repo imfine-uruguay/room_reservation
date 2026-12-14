@@ -15,6 +15,7 @@ class CreateBookingRequest:
     client_age: int
     package: str
     privacy_consent: bool
+    client_email: str | None = None
 
 
 @dataclass
@@ -55,6 +56,7 @@ class JoinWaitlistRequest:
     client_age: int
     package: str
     privacy_consent: bool
+    client_email: str | None = None
 
 
 @dataclass

@@ -107,6 +107,7 @@ class SqlAlchemyBookingRepository(BookingRepository):
         with self._session_factory() as session:
             client_model = ClientProfileModel(
                 user_id=client_profile.user_id,
+                email=str(client_profile.email) if client_profile.email is not None else None,
                 first_name=client_profile.first_name,
                 last_name=client_profile.last_name,
                 age=client_profile.age,
@@ -202,6 +203,7 @@ class SqlAlchemyWaitlistRepository(WaitlistRepository):
         with self._session_factory() as session:
             client_model = ClientProfileModel(
                 user_id=client_profile.user_id,
+                email=str(client_profile.email) if client_profile.email is not None else None,
                 first_name=client_profile.first_name,
                 last_name=client_profile.last_name,
                 age=client_profile.age,
