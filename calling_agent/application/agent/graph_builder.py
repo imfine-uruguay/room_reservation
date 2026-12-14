@@ -10,9 +10,9 @@ from calling_agent.infrastructure.llm.llm_client import build_chat_model
 from core.config.config_manager import ConfigManager
 
 
-def build_agent_for_user(user: User):
+def build_agent_for_user(user: User, privacy_consent: bool = False):
     container = BookingContainer()
-    tools = build_agent_tools(user.user_id, container)
+    tools = build_agent_tools(user.user_id, container, privacy_consent)
     model = build_chat_model()
 
     base_prompt = ConfigManager.get("call_agent.system_prompt", "")
@@ -24,6 +24,16 @@ def build_agent_for_user(user: User):
         "calling a tool.\n\n"
         f"The active authenticated user is: {user.user_id} ({user.display_name})."
     )
+    consent_status = (
+        "The user has explicitly accepted the DHARMA confidentiality agreement to "
+        "store their name, surname, age and package and link those details to the "
+        "appointment."
+        if privacy_consent
+        else "The user has not explicitly accepted the DHARMA confidentiality and "
+        "data-use agreement. Before asking for personal data, explain the agreement "
+        "and ask for explicit acceptance."
+    )
+    system_prompt = f"{system_prompt}\n\n{consent_status}"
 
     return create_agent(
         model=model,

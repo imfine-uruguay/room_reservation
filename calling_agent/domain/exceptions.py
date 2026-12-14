@@ -30,5 +30,17 @@ class NotOwnerError(BookingDomainError):
     """The active user is not the owner of the booking being cancelled."""
 
 
+class WaitlistNotFoundError(BookingDomainError):
+    """The requested waitlist entry does not exist."""
+
+
 class OutsideBusinessHoursError(BookingDomainError):
     """The requested slot falls outside the configured business hours."""
+
+
+class PrivacyConsentRequiredError(BookingDomainError):
+    """Personal data cannot be stored without explicit consent."""
+
+
+class InvalidClientDataError(BookingDomainError):
+    """The client identity data is incomplete or invalid."""

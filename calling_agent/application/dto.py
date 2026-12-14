@@ -10,6 +10,11 @@ class CreateBookingRequest:
     attendees: int
     start_time: datetime
     end_time: datetime
+    client_first_name: str
+    client_last_name: str
+    client_age: int
+    package: str
+    privacy_consent: bool
 
 
 @dataclass
@@ -34,3 +39,32 @@ class BookingView:
     attendees: int
     start_time: datetime
     end_time: datetime
+    client_id: int | None = None
+
+
+@dataclass
+class JoinWaitlistRequest:
+    user_id: str
+    room_code: str
+    title: str
+    attendees: int
+    requested_start_time: datetime
+    requested_end_time: datetime
+    client_first_name: str
+    client_last_name: str
+    client_age: int
+    package: str
+    privacy_consent: bool
+
+
+@dataclass
+class WaitlistView:
+    id: int | None
+    user_id: str
+    room_code: str
+    title: str
+    attendees: int
+    requested_start_time: datetime
+    requested_end_time: datetime
+    created_at: datetime
+    client_id: int | None = None

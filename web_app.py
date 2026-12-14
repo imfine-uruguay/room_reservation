@@ -51,6 +51,7 @@ _sessions: dict[str, ChatSession] = {}
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=128)
     password: str = Field(min_length=1, max_length=256)
+    privacy_consent: bool = False
 
 
 class ChatRequest(BaseModel):
@@ -63,7 +64,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Cubo Itaú Room Assistant", lifespan=lifespan)
+app = FastAPI(title="DHARMA Production Schedule", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=_WEB_DIRECTORY), name="static")
 app.mount("/icons", StaticFiles(directory=_ICON_DIRECTORY), name="icons")
 
@@ -106,6 +107,11 @@ def login(
     request: Request,
     response: Response,
 ) -> dict[str, str]:
+    if not payload.privacy_consent:
+        raise HTTPException(
+            status_code=400,
+            detail="Debes aceptar el acuerdo de confidencialidad para continuar.",
+        )
     try:
         user = _auth_service.login(payload.username.strip(), payload.password.strip())
     except InvalidCredentialsError:
@@ -114,7 +120,7 @@ def login(
     token = secrets.token_urlsafe(32)
     _sessions[token] = ChatSession(
         user=user,
-        agent=build_agent_for_user(user),
+        agent=build_agent_for_user(user, privacy_consent=True),
         thread_id=secrets.token_urlsafe(16),
         expires_at=time.monotonic() + _SESSION_TTL_SECONDS,
     )

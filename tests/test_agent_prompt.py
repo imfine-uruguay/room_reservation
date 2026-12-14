@@ -21,9 +21,31 @@ def test_agent_prompt_includes_current_local_date(monkeypatch) -> None:
         lambda **kwargs: captured.update(kwargs) or kwargs,
     )
 
-    graph_builder.build_agent_for_user(User(user_id="user-1", display_name="User One"))
+    graph_builder.build_agent_for_user(
+        User(user_id="user-1", display_name="User One"),
+        privacy_consent=True,
+    )
 
     prompt = captured["system_prompt"]
     assert isinstance(prompt, str)
+    assert "DHARMA" in prompt
+    assert "Producción Audiovisual" in prompt
+    assert "próximos 7 días" in prompt
+    assert "join_waitlist" in prompt
+    assert "nombre" in prompt
+    assert "apellido" in prompt
+    assert "edad" in prompt
+    assert "Todos" in prompt
+    assert "pásalos" in prompt
+    assert "create_booking" in prompt
+    assert "store their name" in prompt
+    assert "has explicitly accepted" in prompt
     assert "The current local date is 2026-12-09." in prompt
-    assert "never ask the user to provide a known value again" in " ".join(prompt.split())
+    assert "No vuelvas a pedir un dato confirmado" in prompt
+
+    graph_builder.build_agent_for_user(
+        User(user_id="user-1", display_name="User One")
+    )
+    prompt_without_consent = captured["system_prompt"]
+    assert isinstance(prompt_without_consent, str)
+    assert "has not explicitly accepted" in prompt_without_consent

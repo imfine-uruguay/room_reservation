@@ -1,0 +1,81 @@
+from datetime import UTC, datetime
+
+from calling_agent.application.dto import JoinWaitlistRequest, WaitlistView
+from calling_agent.domain.entities import ClientProfile, WaitlistEntry
+from calling_agent.domain.exceptions import (
+    InvalidClientDataError,
+    PrivacyConsentRequiredError,
+    RoomNotFoundError,
+)
+from calling_agent.domain.repositories import RoomRepository, WaitlistRepository
+from calling_agent.domain.rules import BookingRules
+from calling_agent.domain.value_objects import TimeSlot
+
+
+class JoinWaitlistUseCase:
+    """Adds a valid requested appointment to the user's waitlist."""
+
+    def __init__(
+        self,
+        waitlist_repo: WaitlistRepository,
+        room_repo: RoomRepository,
+        rules: BookingRules,
+    ):
+        self._waitlist_repo = waitlist_repo
+        self._room_repo = room_repo
+        self._rules = rules
+
+    def execute(self, request: JoinWaitlistRequest) -> WaitlistView:
+        if not request.privacy_consent:
+            raise PrivacyConsentRequiredError(
+                "Explicit consent is required to store the client's personal data"
+            )
+
+        first_name = request.client_first_name.strip()
+        last_name = request.client_last_name.strip()
+        package = request.package.strip()
+        allowed_packages = {
+            "Canto",
+            "Producción Musical",
+            "Producción Audiovisual",
+            "Marketing",
+            "Todos",
+        }
+        if not first_name or not last_name:
+            raise InvalidClientDataError("First and last name are required")
+        if request.client_age < 1 or request.client_age > 120:
+            raise InvalidClientDataError("Age must be between 1 and 120")
+        if package not in allowed_packages:
+            raise InvalidClientDataError("The selected package is invalid")
+
+        room = self._room_repo.get_by_code(request.room_code)
+        if room is None:
+            raise RoomNotFoundError(f"Room {request.room_code} does not exist")
+
+        slot = TimeSlot(request.requested_start_time, request.requested_end_time)
+        self._rules.validate_slot(slot)
+        self._rules.validate_capacity(room, request.attendees)
+
+        entry = WaitlistEntry(
+            id=None,
+            user_id=request.user_id,
+            room_code=room.code,
+            title=request.title,
+            attendees=request.attendees,
+            requested_start_time=request.requested_start_time,
+            requested_end_time=request.requested_end_time,
+            created_at=datetime.now(UTC),
+        )
+        client_profile = ClientProfile(
+            id=None,
+            user_id=request.user_id,
+            first_name=first_name,
+            last_name=last_name,
+            age=request.client_age,
+            package=package,
+            privacy_consent=True,
+            consent_version="DHARMA-DATA-v1",
+            consented_at=datetime.now(UTC),
+        )
+        saved = self._waitlist_repo.add_with_client(entry, client_profile)
+        return WaitlistView(**saved.__dict__)

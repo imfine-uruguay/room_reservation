@@ -44,7 +44,7 @@ async function isAppServerReady(serverUrl) {
     if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) {
       return false;
     }
-    return (await response.text()).includes("<title>Cubo Itaú");
+    return (await response.text()).includes("<title>DHARMA");
   } catch {
     return false;
   }
@@ -136,7 +136,7 @@ function createWindow(serverUrl) {
     minWidth: 800,
     minHeight: 600,
     frame: true,
-    title: "Cubo Itaú · Room Assistant",
+    title: "DHARMA · Agenda de producción",
     show: false,
     backgroundColor: "#f2efe7",
     webPreferences: {

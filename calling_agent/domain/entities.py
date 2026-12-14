@@ -21,3 +21,34 @@ class Booking:
     attendees: int
     start_time: datetime
     end_time: datetime
+    client_id: int | None = None
+
+
+@dataclass(frozen=True)
+class ClientProfile:
+    """Personal information authorized by the client for appointment handling."""
+
+    id: int | None
+    user_id: str
+    first_name: str
+    last_name: str
+    age: int
+    package: str
+    privacy_consent: bool
+    consent_version: str
+    consented_at: datetime
+
+
+@dataclass
+class WaitlistEntry:
+    """A requested appointment waiting for a future slot to become available."""
+
+    id: int | None
+    user_id: str
+    room_code: str
+    title: str
+    attendees: int
+    requested_start_time: datetime
+    requested_end_time: datetime
+    created_at: datetime
+    client_id: int | None = None
