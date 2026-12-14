@@ -66,7 +66,7 @@ def client(monkeypatch: pytest.MonkeyPatch):
     agent = FakeAgent()
     monkeypatch.setattr(web_app, "init_db", lambda: None)
     monkeypatch.setattr(web_app, "_auth_service", FakeAuthService())
-    monkeypatch.setattr(web_app, "build_agent_for_user", lambda _: agent)
+    monkeypatch.setattr(web_app, "build_agent_for_user", lambda *_, **__: agent)
     web_app._sessions.clear()
     with TestClient(web_app.app) as test_client:
         yield test_client, agent
@@ -83,11 +83,22 @@ def test_web_ui_is_served(client) -> None:
     ]
 
     assert response.status_code == 200
-    assert "Cubo Itaú" in response.text
+    assert "DHARMA" in response.text
+    assert "Acuerdo de confidencialidad" in response.text
+    assert 'id="privacy-consent"' in response.text
+    assert "nombre" in response.text
+    assert "apellido" in response.text
+    assert "edad" in response.text
+    assert "paquete" in response.text
+    assert "almacenar mis datos personales" in response.text
+    assert "proveedor de IA" in response.text
     assert 'id="message-input"' in response.text
     assert '/static/styles.css' in response.text
     assert stylesheet.status_code == 200
-    assert "--pine: #173a30" in stylesheet.text
+    assert "--paper: #F4F4F6" in stylesheet.text
+    assert "--ink: #0D0D0F" in stylesheet.text
+    assert "--brass: #E6192E" in stylesheet.text
+    assert "--pine: #0D0D0F" in stylesheet.text
     assert all(icon.status_code == 200 for icon in icons)
     assert all("image/svg+xml" in icon.headers["content-type"] for icon in icons)
     assert all(
@@ -104,7 +115,11 @@ def test_chat_requires_login_and_preserves_session_history(client) -> None:
 
     login_response = test_client.post(
         "/api/login",
-        json={"username": "user", "password": "pass"},
+        json={
+            "username": "user",
+            "password": "pass",
+            "privacy_consent": True,
+        },
     )
     assert login_response.status_code == 200
     assert "httponly" in login_response.headers["set-cookie"].lower()
@@ -137,16 +152,36 @@ def test_invalid_credentials_do_not_create_a_session(client) -> None:
 
     response = test_client.post(
         "/api/login",
-        json={"username": "wrong", "password": "credentials"},
+        json={
+            "username": "wrong",
+            "password": "credentials",
+            "privacy_consent": True,
+        },
     )
 
     assert response.status_code == 401
     assert test_client.get("/api/session").status_code == 401
 
 
+def test_valid_login_requires_privacy_consent(client) -> None:
+    test_client, _ = client
+
+    response = test_client.post(
+        "/api/login",
+        json={"username": "user", "password": "pass", "privacy_consent": False},
+    )
+
+    assert response.status_code == 400
+    assert "acuerdo de confidencialidad" in response.json()["detail"]
+    assert test_client.get("/api/session").status_code == 401
+
+
 def test_blank_agent_output_returns_a_visible_error(client) -> None:
     test_client, agent = client
-    test_client.post("/api/login", json={"username": "user", "password": "pass"})
+    test_client.post(
+        "/api/login",
+        json={"username": "user", "password": "pass", "privacy_consent": True},
+    )
     agent.return_blank = True
 
     response = test_client.post("/api/chat", json={"message": "Show my bookings"})
@@ -157,7 +192,10 @@ def test_blank_agent_output_returns_a_visible_error(client) -> None:
 
 def test_chat_uses_booking_tool_message_when_final_agent_message_is_blank(client) -> None:
     test_client, agent = client
-    test_client.post("/api/login", json={"username": "user", "password": "pass"})
+    test_client.post(
+        "/api/login",
+        json={"username": "user", "password": "pass", "privacy_consent": True},
+    )
     agent.return_tool_fallback = True
 
     response = test_client.post("/api/chat", json={"message": "Show my bookings"})
@@ -175,7 +213,10 @@ def test_chat_uses_booking_tool_message_when_final_agent_message_is_blank(client
 
 def test_agent_runtime_failure_returns_a_friendly_error(client) -> None:
     test_client, agent = client
-    test_client.post("/api/login", json={"username": "user", "password": "pass"})
+    test_client.post(
+        "/api/login",
+        json={"username": "user", "password": "pass", "privacy_consent": True},
+    )
     agent.fail_with = GraphRecursionError("agent recursion limit reached")
 
     response = test_client.post("/api/chat", json={"message": "Show my bookings"})

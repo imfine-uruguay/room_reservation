@@ -5,7 +5,11 @@ from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 
-from calling_agent.application.dto import CancelBookingRequest, CreateBookingRequest
+from calling_agent.application.dto import (
+    CancelBookingRequest,
+    CreateBookingRequest,
+    JoinWaitlistRequest,
+)
 from calling_agent.domain.exceptions import BookingDomainError
 from calling_agent.infrastructure.container import BookingContainer
 from core.logging.logger import setup_logger
@@ -17,6 +21,7 @@ _NO_BOOKINGS_MESSAGE = (
     "You don't have any active bookings right now. "
     "Would you like help making a new reservation?"
 )
+_NO_WAITLIST_MESSAGE = "You don't have any appointments in the waitlist."
 
 
 def _system_failure(action: str) -> str:
@@ -25,13 +30,21 @@ def _system_failure(action: str) -> str:
 
 
 class CreateBookingArgs(BaseModel):
-    room_code: str = Field(description="Room letter, one of A, B, C, D, E")
-    title: str = Field(description="Short title describing the meeting purpose")
+    room_code: str = Field(
+        description="DHARMA service code: A=Canto, B=Producción Musical, C=Producción Audiovisual, D=Marketing, E=Proyecto general"
+    )
+    title: str = Field(description="Short project name or objective")
     attendees: int = Field(
         description="Number of people attending; for example, 'two people' or 'dos personas' means 2"
     )
     start_time: str = Field(description="Booking start time, format 'YYYY-MM-DD HH:MM'")
     end_time: str = Field(description="Booking end time, format 'YYYY-MM-DD HH:MM'")
+    client_first_name: str = Field(description="Client's first name")
+    client_last_name: str = Field(description="Client's last name")
+    client_age: int = Field(description="Client's age")
+    package: str = Field(
+        description="Package: Canto, Producción Musical, Producción Audiovisual, Marketing, or Todos"
+    )
 
 
 class CancelBookingArgs(BaseModel):
@@ -39,7 +52,9 @@ class CancelBookingArgs(BaseModel):
 
 
 class CheckAvailabilityArgs(BaseModel):
-    room_code: str = Field(description="Room letter, one of A, B, C, D, E")
+    room_code: str = Field(
+        description="DHARMA service code: A=Canto, B=Producción Musical, C=Producción Audiovisual, D=Marketing, E=Proyecto general"
+    )
     date: str = Field(description="Day to check, format 'YYYY-MM-DD'")
 
 
@@ -47,10 +62,48 @@ class ListBookingsArgs(BaseModel):
     pass
 
 
-def build_agent_tools(user_id: str, container: BookingContainer) -> list[StructuredTool]:
+class JoinWaitlistArgs(BaseModel):
+    room_code: str = Field(
+        description="DHARMA service code: A=Canto, B=Producción Musical, C=Producción Audiovisual, D=Marketing, E=Proyecto general"
+    )
+    title: str = Field(description="Short project name or objective")
+    attendees: int = Field(description="Number of people for the appointment")
+    requested_start_time: str = Field(
+        description="Requested start time, format 'YYYY-MM-DD HH:MM'"
+    )
+    requested_end_time: str = Field(
+        description="Requested end time, format 'YYYY-MM-DD HH:MM'"
+    )
+    client_first_name: str = Field(description="Client's first name")
+    client_last_name: str = Field(description="Client's last name")
+    client_age: int = Field(description="Client's age")
+    package: str = Field(
+        description="Package: Canto, Producción Musical, Producción Audiovisual, Marketing, or Todos"
+    )
+
+
+class CancelWaitlistArgs(BaseModel):
+    entry_id: int = Field(description="Id of the waitlist entry to remove")
+
+
+def build_agent_tools(
+    user_id: str,
+    container: BookingContainer,
+    privacy_consent: bool = False,
+) -> list[StructuredTool]:
     """Builds the LangGraph tools bound to the currently authenticated user."""
 
-    def create_booking(room_code: str, title: str, attendees: int, start_time: str, end_time: str) -> str:
+    def create_booking(
+        room_code: str,
+        title: str,
+        attendees: int,
+        start_time: str,
+        end_time: str,
+        client_first_name: str,
+        client_last_name: str,
+        client_age: int,
+        package: str,
+    ) -> str:
         try:
             request = CreateBookingRequest(
                 user_id=user_id,
@@ -59,6 +112,11 @@ def build_agent_tools(user_id: str, container: BookingContainer) -> list[Structu
                 attendees=attendees,
                 start_time=datetime.strptime(start_time, _DATETIME_FORMAT).replace(tzinfo=UTC),
                 end_time=datetime.strptime(end_time, _DATETIME_FORMAT).replace(tzinfo=UTC),
+                client_first_name=client_first_name,
+                client_last_name=client_last_name,
+                client_age=client_age,
+                package=package,
+                privacy_consent=privacy_consent,
             )
             booking = container.create_booking.execute(request)
             return f"Booking confirmed: id={booking.id}, room={booking.room_code}, {start_time} to {end_time}, title='{booking.title}'"
@@ -123,11 +181,77 @@ def build_agent_tools(user_id: str, container: BookingContainer) -> list[Structu
         except (RuntimeError, SQLAlchemyError):
             return _system_failure("retrieve your latest booking")
 
+    def join_waitlist(
+        room_code: str,
+        title: str,
+        attendees: int,
+        requested_start_time: str,
+        requested_end_time: str,
+        client_first_name: str,
+        client_last_name: str,
+        client_age: int,
+        package: str,
+    ) -> str:
+        try:
+            request = JoinWaitlistRequest(
+                user_id=user_id,
+                room_code=room_code.strip().upper(),
+                title=title,
+                attendees=attendees,
+                requested_start_time=datetime.strptime(
+                    requested_start_time, _DATETIME_FORMAT
+                ).replace(tzinfo=UTC),
+                requested_end_time=datetime.strptime(
+                    requested_end_time, _DATETIME_FORMAT
+                ).replace(tzinfo=UTC),
+                client_first_name=client_first_name,
+                client_last_name=client_last_name,
+                client_age=client_age,
+                package=package,
+                privacy_consent=privacy_consent,
+            )
+            entry = container.join_waitlist.execute(request)
+            return (
+                f"Waitlist entry confirmed: id={entry.id}, service={entry.room_code}, "
+                f"{requested_start_time} to {requested_end_time}, title='{entry.title}'"
+            )
+        except ValueError as e:
+            return f"Could not parse the date/time, use 'YYYY-MM-DD HH:MM': {e}"
+        except BookingDomainError as e:
+            return f"Waitlist request rejected: {e}"
+        except (RuntimeError, SQLAlchemyError):
+            return _system_failure("add the appointment to the waitlist")
+
+    def list_waitlist() -> str:
+        try:
+            entries = container.list_waitlist.execute(user_id)
+            if not entries:
+                return _NO_WAITLIST_MESSAGE
+            lines = [
+                f"id={entry.id} service={entry.room_code} "
+                f"{entry.requested_start_time.strftime(_DATETIME_FORMAT)} -> "
+                f"{entry.requested_end_time.strftime('%H:%M')} "
+                f"title='{entry.title}' attendees={entry.attendees}"
+                for entry in entries
+            ]
+            return "\n".join(lines)
+        except (RuntimeError, SQLAlchemyError):
+            return _system_failure("retrieve your waitlist")
+
+    def cancel_waitlist(entry_id: int) -> str:
+        try:
+            container.cancel_waitlist.execute(user_id, entry_id)
+            return f"Waitlist entry {entry_id} was removed."
+        except BookingDomainError as e:
+            return f"Could not remove waitlist entry: {e}"
+        except (RuntimeError, SQLAlchemyError):
+            return _system_failure("remove the waitlist entry")
+
     return [
         StructuredTool.from_function(
             func=create_booking,
             name="create_booking",
-            description="Create a new meeting room booking for the active user.",
+            description="Create a confirmed DHARMA appointment for the active user.",
             args_schema=CreateBookingArgs,
         ),
         StructuredTool.from_function(
@@ -139,7 +263,7 @@ def build_agent_tools(user_id: str, container: BookingContainer) -> list[Structu
         StructuredTool.from_function(
             func=check_availability,
             name="check_availability",
-            description="List the free 30-minute blocks for a room on a given day.",
+            description="List free 30-minute blocks for a DHARMA service on a given day.",
             args_schema=CheckAvailabilityArgs,
         ),
         StructuredTool.from_function(
@@ -156,5 +280,23 @@ def build_agent_tools(user_id: str, container: BookingContainer) -> list[Structu
                 "Use for requests about the last/latest booking or a singular booking without a specified ID."
             ),
             args_schema=ListBookingsArgs,
+        ),
+        StructuredTool.from_function(
+            func=join_waitlist,
+            name="join_waitlist",
+            description="Add a requested DHARMA appointment to the user's waitlist.",
+            args_schema=JoinWaitlistArgs,
+        ),
+        StructuredTool.from_function(
+            func=list_waitlist,
+            name="list_waitlist",
+            description="List the active user's pending waitlist appointments.",
+            args_schema=ListBookingsArgs,
+        ),
+        StructuredTool.from_function(
+            func=cancel_waitlist,
+            name="cancel_waitlist",
+            description="Remove one of the active user's own waitlist entries by id.",
+            args_schema=CancelWaitlistArgs,
         ),
     ]

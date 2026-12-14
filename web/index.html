@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#173a30">
-    <title>Cubo Itaú · Room Assistant</title>
+    <meta name="theme-color" content="#0D0D0F">
+    <title>DHARMA · Agenda de producción</title>
     <link rel="icon" type="image/svg+xml" href="/icons/myapp.svg">
     <link rel="stylesheet" href="/static/styles.css">
   </head>
@@ -12,42 +12,57 @@
     <section class="signin-screen" id="signin-screen">
       <aside class="signin-showcase">
         <div class="showcase-brand">
-          <img class="app-icon" src="/icons/myapp.svg" alt="Cubo Itaú Room Assistant">
+          <img class="app-icon" src="/icons/myapp.svg" alt="DHARMA">
           <div>
-            <div class="eyebrow">Cubo Itaú</div>
-            <div class="brand-name">Room concierge</div>
+            <div class="eyebrow">DHARMA</div>
+            <div class="brand-name">Agenda de producción</div>
           </div>
         </div>
 
         <div class="showcase-copy">
-          <div class="showcase-index">ROOMS · MEETINGS · IDEAS</div>
-          <h2>Make room<br>for <em>great ideas.</em></h2>
-          <p>Thoughtful spaces for the conversations that move work forward. Your room concierge is ready to help.</p>
+          <div class="showcase-index">MÚSICA · AUDIOVISUAL · MARKETING</div>
+          <h2>Solo tienes<br>que <em>creer.</em></h2>
+          <p>Conecta tu proyecto con el equipo DHARMA y coordina una cita o audición.</p>
         </div>
         <svg class="room-drawing" viewBox="0 0 240 180" fill="none" aria-hidden="true">
           <path d="M12 166V57L120 12l108 45v109M42 166V76l78-32 78 32v90M81 166v-52h78v52M0 166h240"/>
           <path d="M104 166v-33h32v33M57 94h25m76 0h25M120 45v28"/>
           <circle cx="120" cy="27" r="3" fill="currentColor"/>
         </svg>
-        <div class="showcase-footer"><span>ROOMS FOR THE WAY YOU WORK</span><span>Created by Yoeny</span></div>
+        <div class="showcase-footer"><span>PRODUCCIÓN CON PROPÓSITO</span><span>DHARMA</span></div>
       </aside>
 
       <div class="signin-card">
         <div class="signin-utility">
-          <span class="eyebrow">Member access</span>
-          <span class="private-mark">Private</span>
+          <span class="eyebrow">Acceso de clientes</span>
+          <span class="private-mark">Privado</span>
         </div>
-        <h1>Welcome back.</h1>
-        <p class="signin-copy">Sign in to find a room, manage a booking, or plan your next meeting.</p>
+        <h1>Bienvenido.</h1>
+        <p class="signin-copy">Ingresa para agendar una cita, consultar disponibilidad o revisar tu proyecto.</p>
         <form id="login-form" method="post">
-          <label class="field-label" for="username">Username</label>
+          <label class="field-label" for="username">Usuario</label>
           <input class="text-field" id="username" name="username" autocomplete="username" required>
-          <label class="field-label" for="password">Password</label>
+          <label class="field-label" for="password">Contraseña</label>
           <input class="text-field" id="password" name="password" type="password" autocomplete="current-password" required>
-          <button class="primary-button signin-submit" id="login-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          <section class="privacy-agreement" aria-labelledby="privacy-title">
+            <h2 id="privacy-title">Acuerdo de confidencialidad y uso de datos</h2>
+            <p>
+              DHARMA utilizará únicamente tu nombre, apellido, edad y paquete seleccionado
+              para identificarte, preparar la evaluación de tu proyecto y coordinar citas,
+              audiciones o la agenda de producción. Estos datos no se usarán para publicidad
+              ni perfiles comerciales. Al aceptar, autorizas a DHARMA a almacenar estos
+              datos personales y vincularlos a la cita que agendes. La conversación se
+              procesa con el proveedor de IA configurado para responder a tu solicitud.
+            </p>
+            <label class="privacy-consent" for="privacy-consent">
+              <input id="privacy-consent" name="privacy_consent" type="checkbox" required>
+              <span>Autorizo a DHARMA a almacenar mis datos personales y vincularlos a mi cita.</span>
+            </label>
+          </section>
+          <button class="primary-button signin-submit" id="login-button" type="submit">Ingresar <span aria-hidden="true">→</span></button>
           <p class="form-error" id="login-error" role="alert"></p>
         </form>
-        <p class="signin-note">Your booking assistant is ready when you are.</p>
+        <p class="signin-note">La secretaria DHARMA está lista para ayudarte.</p>
       </div>
     </section>
 
@@ -56,58 +71,58 @@
         <div class="sidebar-brand">
           <img class="app-icon" src="/icons/myapp.svg" alt="">
           <div>
-            <div class="eyebrow">Cubo Itaú</div>
-            <div class="brand-name">Room assistant</div>
+            <div class="eyebrow">DHARMA</div>
+            <div class="brand-name">Secretaría de producción</div>
           </div>
         </div>
 
-        <div class="sidebar-label">This visit</div>
-        <button class="nav-button active" id="new-chat" type="button"><span class="nav-icon" aria-hidden="true">＋</span>Start a new request</button>
-        <div class="sidebar-label">Room services</div>
-        <button class="nav-button quick-prompt" data-prompt="Check availability for room A on " type="button"><span class="nav-icon" aria-hidden="true">◷</span>Check availability</button>
-        <button class="nav-button quick-prompt" data-prompt="Help me book a meeting room" type="button"><span class="nav-icon" aria-hidden="true">▦</span>Reserve a room</button>
-        <button class="nav-button quick-prompt" data-prompt="Show my latest booking" type="button"><span class="nav-icon" aria-hidden="true">▤</span>Recent reservation</button>
+        <div class="sidebar-label">Esta visita</div>
+        <button class="nav-button active" id="new-chat" type="button"><span class="nav-icon" aria-hidden="true">＋</span>Nueva consulta</button>
+        <div class="sidebar-label">Servicios DHARMA</div>
+        <button class="nav-button quick-prompt" data-prompt="Consulta disponibilidad para Canto el " type="button"><span class="nav-icon" aria-hidden="true">◷</span>Consultar disponibilidad</button>
+        <button class="nav-button quick-prompt" data-prompt="Quiero agendar una cita para producción musical" type="button"><span class="nav-icon" aria-hidden="true">▦</span>Agendar cita</button>
+        <button class="nav-button quick-prompt" data-prompt="Muestra mi última cita" type="button"><span class="nav-icon" aria-hidden="true">▤</span>Última cita</button>
 
         <div class="sidebar-spacer"></div>
         <div class="assistant-card">
           <div class="assistant-card-head">
             <img class="app-icon" src="/icons/myapp.svg" alt="">
-            <div><strong>Cubo concierge</strong><small>Thoughtful help, on demand</small></div>
+            <div><strong>Secretaría DHARMA</strong><small>Tu proyecto, en movimiento</small></div>
           </div>
-          <p>A considered space starts with a good question. Ask about availability, bookings, or your plans.</p>
+          <p>Cuéntanos qué quieres desarrollar. Podemos revisar disponibilidad, agendar citas y gestionar tu agenda.</p>
         </div>
         <div class="account-row">
           <div class="account-avatar" id="account-avatar"><img src="/icons/person.svg" alt=""></div>
           <div class="account-name" id="account-name">User</div>
-          <button class="logout-button logout-action" type="button">Sign out</button>
+          <button class="logout-button logout-action" type="button">Cerrar sesión</button>
         </div>
       </aside>
 
       <main class="workspace">
         <header class="topbar">
-          <div class="breadcrumb">Cubo Itaú <span aria-hidden="true">/</span> <strong>Private rooms</strong></div>
+          <div class="breadcrumb">DHARMA <span aria-hidden="true">/</span> <strong>Agenda de producción</strong></div>
           <div class="topbar-actions">
-            <button class="nav-button topbar-new-chat" id="top-new-chat" type="button">＋ New request</button>
-            <button class="logout-button logout-action topbar-logout" type="button">Sign out</button>
-            <div class="online-status"><span class="online-dot"></span>Concierge available</div>
+            <button class="nav-button topbar-new-chat" id="top-new-chat" type="button">＋ Nueva consulta</button>
+            <button class="logout-button logout-action topbar-logout" type="button">Cerrar sesión</button>
+            <div class="online-status"><span class="online-dot"></span>Secretaría disponible</div>
           </div>
         </header>
         <section class="chat-area" aria-label="Assistant conversation">
           <div class="welcome-block" id="welcome-block">
             <img class="app-icon" src="/icons/myapp.svg" alt="">
-            <div class="eyebrow">Your meeting room concierge</div>
-            <h1>Make room for what matters.</h1>
-            <p>Find a space that fits the way your meeting needs to work.</p>
+            <div class="eyebrow">Secretaría virtual de DHARMA</div>
+            <h1>Empieza tu camino.</h1>
+            <p>Cuéntanos sobre tu proyecto y coordinemos la mejor cita para hacerlo realidad.</p>
             <div class="suggestions">
-              <button class="suggestion quick-prompt" data-prompt="Check availability for room A on " type="button"><span class="suggestion-index">01</span><span class="suggestion-title">Find an open room</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
-              <button class="suggestion quick-prompt" data-prompt="Help me book a meeting room" type="button"><span class="suggestion-index">02</span><span class="suggestion-title">Plan a meeting</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
-              <button class="suggestion quick-prompt" data-prompt="Show my latest booking" type="button"><span class="suggestion-index">03</span><span class="suggestion-title">Review a reservation</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
+              <button class="suggestion quick-prompt" data-prompt="Consulta disponibilidad para Canto el " type="button"><span class="suggestion-index">01</span><span class="suggestion-title">Consultar disponibilidad</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
+              <button class="suggestion quick-prompt" data-prompt="Quiero agendar una cita para producción audiovisual" type="button"><span class="suggestion-index">02</span><span class="suggestion-title">Agendar una cita</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
+              <button class="suggestion quick-prompt" data-prompt="Muestra mi última cita" type="button"><span class="suggestion-index">03</span><span class="suggestion-title">Revisar una cita</span><span class="suggestion-arrow" aria-hidden="true">↗</span></button>
             </div>
           </div>
           <div class="messages" id="messages" role="log" aria-live="polite"></div>
           <div class="composer-wrap">
             <form class="composer-box" id="chat-form">
-              <textarea class="composer" id="message-input" rows="1" aria-label="Message the assistant" placeholder="Tell me about your meeting..." required></textarea>
+              <textarea class="composer" id="message-input" rows="1" aria-label="Mensaje para la secretaria" placeholder="Cuéntame sobre tu proyecto..." required></textarea>
               <button class="primary-button send-button" id="send-button" type="submit" aria-label="Send message"><span aria-hidden="true">↑</span></button>
             </form>
             <p class="composer-hint">Enter to send · Shift + Enter for a new line</p>
@@ -122,6 +137,7 @@
       const loginForm = document.getElementById("login-form");
       const loginButton = document.getElementById("login-button");
       const loginError = document.getElementById("login-error");
+      const privacyConsent = document.getElementById("privacy-consent");
       const chatForm = document.getElementById("chat-form");
       const messageInput = document.getElementById("message-input");
       const sendButton = document.getElementById("send-button");
@@ -188,7 +204,7 @@
         content.className = "message-content";
         const label = document.createElement("div");
         label.className = "message-label";
-        label.textContent = role === "assistant" ? "Room assistant" : "You";
+        label.textContent = role === "assistant" ? "Secretaría DHARMA" : "Tú";
         const bubble = document.createElement("div");
         bubble.className = "message-bubble";
         bubble.textContent = text;
@@ -241,7 +257,7 @@
         event.preventDefault();
         loginError.textContent = "";
         loginButton.disabled = true;
-        loginButton.textContent = "Signing in...";
+        loginButton.textContent = "Ingresando...";
         const formData = new FormData(loginForm);
         try {
           const data = await api("/api/login", {
@@ -249,6 +265,7 @@
             body: JSON.stringify({
               username: formData.get("username"),
               password: formData.get("password"),
+              privacy_consent: privacyConsent.checked,
             }),
           });
           showApp(data.display_name);
@@ -261,7 +278,7 @@
           loginError.textContent = error.message;
         } finally {
           loginButton.disabled = false;
-          loginButton.innerHTML = 'Sign in <span aria-hidden="true">→</span>';
+          loginButton.innerHTML = 'Ingresar <span aria-hidden="true">→</span>';
         }
       });
 

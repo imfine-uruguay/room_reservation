@@ -46,10 +46,9 @@ def format_conversation_history(
         elif message.type == "tool":
             if content:
                 pending_tool_reply = content
-        elif message.type == "ai":
-            if content:
-                history.append({"role": "assistant", "content": content})
-                pending_tool_reply = ""
+        elif message.type == "ai" and content:
+            history.append({"role": "assistant", "content": content})
+            pending_tool_reply = ""
 
     if pending_tool_reply:
         history.append({"role": "assistant", "content": pending_tool_reply})

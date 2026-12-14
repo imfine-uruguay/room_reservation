@@ -65,7 +65,7 @@ LOG_STDOUT=false
 LOG_DIR=./logs
 LOG_PRIMARY_DIR=/var/log/call_agent_ai
 
-# Demo: Cubo Itaú Meeting Room Assistant
+# DHARMA — Agenda de producción
 
 ## Terminal interface
 
@@ -79,16 +79,16 @@ Type `exit` or `quit` to end the conversation.
 
 ```text
 ╭────────────────────────────────────╮
-│          CUBO ITAÚ · ROOM ASSISTANT │
+│        DHARMA · AGENDA DE PRODUCCIÓN│
 ╰────────────────────────────────────╯
-Username: User One
-Password: ********
+Usuario: User One
+Contraseña: ********
 
-You: Can you check availability for room A on 2026-09-03?
-ROOM ASSISTANT: Here are the available 30-minute slots for room A...
+You: Consulta disponibilidad para Canto el 2026-09-03
+SECRETARÍA DHARMA: Estos son los horarios disponibles para Canto...
 
-You: Book a room for 4 people from 12:00 to 13:00.
-ROOM ASSISTANT: Which room and meeting title should I use?
+You: Agendar una cita para producción musical, 4 personas, 12:00 a 13:00
+SECRETARÍA DHARMA: ¿Cuál es el nombre o objetivo del proyecto?
 ```
 
 The assistant replies in the language used by the user and follows an explicit
@@ -103,9 +103,10 @@ uv run python server.py
 ```
 
 The server reads `SERVER_HOST` and `SERVER_PORT` from `.env` (defaults: `localhost`
-and `5030`). Then open `http://localhost:5030`. The web app uses the same room-booking
-agent and authentication as the terminal version. Its responsive interface uses an
-editorial Cubo Itaú palette, architectural details, and a dedicated stylesheet in
+and `5030`). Then open `http://localhost:5030`. The web app uses the same scheduling
+agent and authentication as the terminal version. Its responsive interface uses the
+DHARMA editorial palette (#F4F4F6, #0D0D0F, and #E6192E), architectural details,
+and a dedicated stylesheet in
 [web/styles.css](./web/styles.css). It includes quick prompts, conversation history,
 and a pixel-art assistant. The server binds to localhost by default; do not expose
 this demo server directly to a public network.

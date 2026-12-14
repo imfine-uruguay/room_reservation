@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  pull_request:
+    branches:
+      - dev
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Test and lint
+    runs-on: ubuntu-latest
+    env:
+      DB_ENGINE: sqlite
+      SQLITE_DB_PATH: utils/database/call_agent_ai_sqlite.db
+      LLM_MODEL_IN_GROP: test-model
+      LLM_MODEL_URL: http://localhost
+      LLM_MODEL_TEMPERATURE: "0.0"
+      LLM_MODEL_PROVIDER: test
+      LLM_MODEL_API_KEY: test-api-key
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run Ruff
+        run: uv run ruff check .
+
+      - name: Run tests
+        run: PYTHONPATH=. uv run pytest -q
