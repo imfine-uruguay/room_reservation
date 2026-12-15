@@ -72,3 +72,36 @@ def test_list_bookings_tool_returns_a_friendly_database_error() -> None:
     )
 
     assert "temporary system error" in list_tool.invoke({})
+
+
+def test_create_booking_tool_returns_attendee_count() -> None:
+    booking = SimpleNamespace(
+        id=1,
+        room_code="A",
+        title="ensayo de canción",
+        attendees=1,
+    )
+    container = SimpleNamespace(
+        create_booking=SimpleNamespace(execute=lambda _: booking),
+    )
+    create_tool = next(
+        tool
+        for tool in build_agent_tools("user-1", container, privacy_consent=True)
+        if tool.name == "create_booking"
+    )
+
+    result = create_tool.invoke(
+        {
+            "room_code": "A",
+            "title": "ensayo de canción",
+            "start_time": "2026-12-20 12:00",
+            "end_time": "2026-12-20 15:00",
+            "client_first_name": "Ana",
+            "client_last_name": "Pérez",
+            "client_age": 28,
+            "package": "Canto",
+        }
+    )
+
+    assert "attendees=1" in result
+    assert "participant='Ana Pérez'" in result

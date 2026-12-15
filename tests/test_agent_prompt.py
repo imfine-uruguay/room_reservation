@@ -38,6 +38,19 @@ def test_agent_prompt_includes_current_local_date(monkeypatch) -> None:
     assert "Todos" in prompt
     assert "pásalos" in prompt
     assert "create_booking" in prompt
+    assert "✨ ¡Todo confirmado!" in prompt
+    assert "🆔 ID:" in prompt
+    assert "🎵 Servicio:" in prompt
+    assert "📅 Fecha y hora:" in prompt
+    assert "🎓 Curso:" in prompt
+    assert "👤 Participante:" in prompt
+    assert "👥 Participantes:" in prompt
+    assert "Cada cita es para un solo participante." in prompt
+    assert "No preguntes por la cantidad" in prompt
+    assert "de participantes: toda cita es para una sola persona." in prompt
+    assert "Producción Musical 🎶" in prompt
+    assert "Producción Audiovisual 🎬" in prompt
+    assert "Marketing 📣" in prompt
     assert "store their name" in prompt
     assert "has explicitly accepted" in prompt
     assert "The current local date is 2026-12-09." in prompt
