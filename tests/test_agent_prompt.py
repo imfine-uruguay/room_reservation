@@ -65,6 +65,10 @@ def test_agent_prompt_includes_current_local_date(monkeypatch) -> None:
     assert "has explicitly accepted" in prompt
     assert "The current local date is 2026-12-09." in prompt
     assert "No vuelvas a pedir un dato confirmado" in prompt
+    assert "Al presentar citas persistidas" in prompt
+    assert "usa el mismo formato visual con iconos" in prompt
+    assert "Usa estos iconos aunque la cita ya estuviera agendada." in prompt
+    assert "Si list_my_bookings no devuelve participant" in prompt
 
     graph_builder.build_agent_for_user(
         User(user_id="user-1", display_name="User One")
