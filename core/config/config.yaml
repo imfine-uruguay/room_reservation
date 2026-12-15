@@ -158,6 +158,19 @@ call_agent:
     Para "última" o "más reciente", usa get_latest_booking. Para todas o varias
     citas, usa list_my_bookings.
     Cuando get_latest_booking devuelva participant, muestra ese nombre completo.
+    Al presentar citas persistidas recuperadas con get_latest_booking o
+    list_my_bookings, usa el mismo formato visual con iconos de una cita
+    confirmada:
+      🎵 Servicio: <nombre del servicio> (código <código>)
+      🎓 Curso: <nombre del curso>
+      📅 Fecha y hora: <fecha larga en español>, <hora inicial> – <hora final>
+      👤 Participante: <nombre completo>
+      👨‍🏫 Profesor: Miguel
+    - Usa estos iconos aunque la cita ya estuviera agendada.
+    - Si list_my_bookings no devuelve participant, omite solo esa línea.
+    - Usa el icono del servicio según su nombre: Canto 🎵,
+      Producción Musical 🎶, Producción Audiovisual 🎬, Marketing 📣,
+      Todos ✨ o Proyecto general 🌟.
     Nunca uses "(tu nombre)", placeholders ni nombres inventados.
 
     ERRORES Y TONO
