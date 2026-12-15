@@ -33,10 +33,7 @@ class CreateBookingArgs(BaseModel):
     room_code: str = Field(
         description="DHARMA service code: A=Canto, B=Producción Musical, C=Producción Audiovisual, D=Marketing, E=Proyecto general"
     )
-    title: str = Field(description="Short project name or objective")
-    attendees: int = Field(
-        description="Number of people attending; for example, 'two people' or 'dos personas' means 2"
-    )
+    title: str = Field(description="Course name")
     start_time: str = Field(description="Booking start time, format 'YYYY-MM-DD HH:MM'")
     end_time: str = Field(description="Booking end time, format 'YYYY-MM-DD HH:MM'")
     client_first_name: str = Field(description="Client's first name")
@@ -66,8 +63,7 @@ class JoinWaitlistArgs(BaseModel):
     room_code: str = Field(
         description="DHARMA service code: A=Canto, B=Producción Musical, C=Producción Audiovisual, D=Marketing, E=Proyecto general"
     )
-    title: str = Field(description="Short project name or objective")
-    attendees: int = Field(description="Number of people for the appointment")
+    title: str = Field(description="Course name")
     requested_start_time: str = Field(
         description="Requested start time, format 'YYYY-MM-DD HH:MM'"
     )
@@ -96,7 +92,6 @@ def build_agent_tools(
     def create_booking(
         room_code: str,
         title: str,
-        attendees: int,
         start_time: str,
         end_time: str,
         client_first_name: str,
@@ -109,7 +104,7 @@ def build_agent_tools(
                 user_id=user_id,
                 room_code=room_code.strip().upper(),
                 title=title,
-                attendees=attendees,
+                attendees=2,
                 start_time=datetime.strptime(start_time, _DATETIME_FORMAT).replace(tzinfo=UTC),
                 end_time=datetime.strptime(end_time, _DATETIME_FORMAT).replace(tzinfo=UTC),
                 client_first_name=client_first_name,
@@ -119,7 +114,12 @@ def build_agent_tools(
                 privacy_consent=privacy_consent,
             )
             booking = container.create_booking.execute(request)
-            return f"Booking confirmed: id={booking.id}, room={booking.room_code}, {start_time} to {end_time}, title='{booking.title}'"
+            return (
+                f"Booking confirmed: id={booking.id}, room={booking.room_code}, "
+                f"{start_time} to {end_time}, title='{booking.title}', "
+                f"participant='{client_first_name.strip()} {client_last_name.strip()}', "
+                f"professor='Miguel', attendees=2"
+            )
         except ValueError as e:
             return f"Could not parse the date/time, use 'YYYY-MM-DD HH:MM': {e}"
         except BookingDomainError as e:
@@ -184,7 +184,6 @@ def build_agent_tools(
     def join_waitlist(
         room_code: str,
         title: str,
-        attendees: int,
         requested_start_time: str,
         requested_end_time: str,
         client_first_name: str,
@@ -197,7 +196,7 @@ def build_agent_tools(
                 user_id=user_id,
                 room_code=room_code.strip().upper(),
                 title=title,
-                attendees=attendees,
+                attendees=2,
                 requested_start_time=datetime.strptime(
                     requested_start_time, _DATETIME_FORMAT
                 ).replace(tzinfo=UTC),
@@ -213,7 +212,9 @@ def build_agent_tools(
             entry = container.join_waitlist.execute(request)
             return (
                 f"Waitlist entry confirmed: id={entry.id}, service={entry.room_code}, "
-                f"{requested_start_time} to {requested_end_time}, title='{entry.title}'"
+                f"{requested_start_time} to {requested_end_time}, title='{entry.title}', "
+                f"participant='{client_first_name.strip()} {client_last_name.strip()}', "
+                f"professor='Miguel', attendees=2"
             )
         except ValueError as e:
             return f"Could not parse the date/time, use 'YYYY-MM-DD HH:MM': {e}"
