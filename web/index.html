@@ -157,6 +157,41 @@
       const sendButton = document.getElementById("send-button");
       const messages = document.getElementById("messages");
       const welcomeBlock = document.getElementById("welcome-block");
+      const LANDING_URL = "https://arts-academy-dun.vercel.app/";
+
+      function isFarewell(text) {
+        const normalized = text
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/^[¡!¿?]+|[.!?]+$/g, "")
+          .trim();
+        return [
+          "exit",
+          "salir",
+          "hasta luego",
+          "hasta pronto",
+          "hasta mañana",
+          "adios",
+          "bye",
+          "goodbye",
+          "nos vemos",
+          "chao",
+          "chau",
+          "me voy",
+          "ya me voy",
+        ].some((phrase) =>
+          normalized === phrase || normalized.endsWith(` ${phrase}`)
+        );
+      }
+
+      async function leaveForLanding() {
+        try {
+          await api("/api/logout", { method: "POST" });
+        } finally {
+          window.location.replace(LANDING_URL);
+        }
+      }
 
       async function api(path, options = {}) {
         const response = await fetch(path, {
@@ -300,6 +335,10 @@
         event.preventDefault();
         const text = messageInput.value.trim();
         if (!text || sendButton.disabled) return;
+        if (isFarewell(text)) {
+          await leaveForLanding();
+          return;
+        }
         addMessage("user", text);
         messageInput.value = "";
         messageInput.style.height = "auto";

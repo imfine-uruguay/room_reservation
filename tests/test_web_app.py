@@ -107,6 +107,17 @@ def test_web_ui_is_served(client) -> None:
     )
 
 
+def test_web_ui_has_farewell_redirect(client) -> None:
+    test_client, _ = client
+    response = test_client.get("/")
+
+    assert "const LANDING_URL" in response.text
+    assert "function isFarewell" in response.text
+    assert "window.location.replace(LANDING_URL)" in response.text
+    assert "hasta luego" in response.text
+    assert "adios" in response.text
+
+
 def test_chat_requires_login_and_preserves_session_history(client) -> None:
     test_client, agent = client
 
