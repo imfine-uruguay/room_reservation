@@ -104,7 +104,7 @@ def build_agent_tools(
                 user_id=user_id,
                 room_code=room_code.strip().upper(),
                 title=title,
-                attendees=1,
+                attendees=2,
                 start_time=datetime.strptime(start_time, _DATETIME_FORMAT).replace(tzinfo=UTC),
                 end_time=datetime.strptime(end_time, _DATETIME_FORMAT).replace(tzinfo=UTC),
                 client_first_name=client_first_name,
@@ -118,7 +118,7 @@ def build_agent_tools(
                 f"Booking confirmed: id={booking.id}, room={booking.room_code}, "
                 f"{start_time} to {end_time}, title='{booking.title}', "
                 f"participant='{client_first_name.strip()} {client_last_name.strip()}', "
-                f"attendees=1"
+                f"professor='Miguel', attendees=2"
             )
         except ValueError as e:
             return f"Could not parse the date/time, use 'YYYY-MM-DD HH:MM': {e}"
@@ -196,7 +196,7 @@ def build_agent_tools(
                 user_id=user_id,
                 room_code=room_code.strip().upper(),
                 title=title,
-                attendees=1,
+                attendees=2,
                 requested_start_time=datetime.strptime(
                     requested_start_time, _DATETIME_FORMAT
                 ).replace(tzinfo=UTC),
@@ -214,7 +214,7 @@ def build_agent_tools(
                 f"Waitlist entry confirmed: id={entry.id}, service={entry.room_code}, "
                 f"{requested_start_time} to {requested_end_time}, title='{entry.title}', "
                 f"participant='{client_first_name.strip()} {client_last_name.strip()}', "
-                f"attendees=1"
+                f"professor='Miguel', attendees=2"
             )
         except ValueError as e:
             return f"Could not parse the date/time, use 'YYYY-MM-DD HH:MM': {e}"

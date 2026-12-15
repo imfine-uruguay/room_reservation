@@ -103,5 +103,6 @@ def test_create_booking_tool_returns_attendee_count() -> None:
         }
     )
 
-    assert "attendees=1" in result
+    assert "attendees=2" in result
     assert "participant='Ana Pérez'" in result
+    assert "professor='Miguel'" in result
