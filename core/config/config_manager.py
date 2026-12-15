@@ -12,8 +12,7 @@ _PROJECT_ROOT = Path(__file__).parent.parent.parent
 
 
 class _EnvSettings(BaseSettings):
-    DB_ENGINE: str
-    SQLITE_DB_PATH: str
+    DATABASE_URL: str
 
     LLM_MODEL_IN_GROP: str
     LLM_MODEL_URL:  str
@@ -82,12 +81,8 @@ class ConfigManager:
 
 
     @classmethod
-    def get_db_engine(cls) -> str:
-        return _env.DB_ENGINE
-
-    @classmethod
-    def get_sqlite_db_path(cls) -> str:
-        return _env.SQLITE_DB_PATH
+    def get_database_url(cls) -> str:
+        return _env.DATABASE_URL
 
 
     @classmethod

@@ -22,8 +22,7 @@ jobs:
     name: Test and lint
     runs-on: ubuntu-latest
     env:
-      DB_ENGINE: sqlite
-      SQLITE_DB_PATH: utils/database/call_agent_ai_sqlite.db
+      DATABASE_URL: postgresql://test:test@localhost/test
       LLM_MODEL_IN_GROP: test-model
       LLM_MODEL_URL: http://localhost
       LLM_MODEL_TEMPERATURE: "0.0"

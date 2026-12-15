@@ -42,8 +42,7 @@ LLM_MODEL_TEMPERATURE=0.0
 LLM_MODEL_PROVIDER=GROQ
 LLM_MODEL_API_KEY=your_api_key_here
 
-DB_ENGINE=sqlite
-SQLITE_DB_PATH=utils/database/call_agent_ai_sqlite.db
+DATABASE_URL=postgresql://user:password@host/database?sslmode=require
 
 BACKEND_CORS_ORIGINS="*"
 
