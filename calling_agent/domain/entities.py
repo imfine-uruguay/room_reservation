@@ -24,6 +24,7 @@ class Booking:
     start_time: datetime
     end_time: datetime
     client_id: int | None = None
+    participant_name: str | None = None
 
 
 @dataclass(frozen=True)

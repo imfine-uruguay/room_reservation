@@ -35,7 +35,14 @@ def _to_room(model: RoomModel) -> Room:
     return Room(code=model.code, capacity=model.capacity)
 
 
-def _to_booking(model: BookingModel) -> Booking:
+def _to_booking(
+    model: BookingModel,
+    client_model: ClientProfileModel | None = None,
+) -> Booking:
+    participant_name = None
+    if client_model is not None:
+        participant_name = f"{client_model.first_name} {client_model.last_name}".strip()
+
     return Booking(
         id=model.id,
         room_code=model.room_code,
@@ -45,6 +52,7 @@ def _to_booking(model: BookingModel) -> Booking:
         start_time=_as_utc(model.start_time),
         end_time=_as_utc(model.end_time),
         client_id=model.client_id,
+        participant_name=participant_name,
     )
 
 
@@ -162,7 +170,15 @@ class SqlAlchemyBookingRepository(BookingRepository):
                 .order_by(BookingModel.start_time)
                 .all()
             )
-            return [_to_booking(m) for m in models]
+            bookings = []
+            for model in models:
+                client_model = (
+                    session.get(ClientProfileModel, model.client_id)
+                    if model.client_id is not None
+                    else None
+                )
+                bookings.append(_to_booking(model, client_model))
+            return bookings
 
     @handle_service_exceptions(logger)
     def delete(self, booking_id: int) -> None:

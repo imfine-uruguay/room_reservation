@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -72,6 +73,28 @@ def test_list_bookings_tool_returns_a_friendly_database_error() -> None:
     )
 
     assert "temporary system error" in list_tool.invoke({})
+
+
+def test_latest_booking_tool_returns_persisted_participant_name() -> None:
+    booking = SimpleNamespace(
+        id=1,
+        room_code="A",
+        start_time=datetime(2026, 12, 20, 12, tzinfo=UTC),
+        end_time=datetime(2026, 12, 20, 15, tzinfo=UTC),
+        title="ensayo de canción",
+        attendees=2,
+        participant_name="Ana Pérez",
+    )
+    container = SimpleNamespace(
+        list_bookings=SimpleNamespace(execute_latest=lambda _: booking),
+    )
+    latest_tool = next(
+        tool
+        for tool in build_agent_tools("user-1", container)
+        if tool.name == "get_latest_booking"
+    )
+
+    assert "participant='Ana Pérez'" in latest_tool.invoke({})
 
 
 def test_create_booking_tool_returns_attendee_count() -> None:

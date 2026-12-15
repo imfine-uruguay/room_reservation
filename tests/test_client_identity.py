@@ -29,8 +29,9 @@ def test_booking_persists_authorized_client_profile_and_links_it() -> None:
         business_start=time(8),
         business_end=time(20),
     )
+    booking_repo = SqlAlchemyBookingRepository(session_factory)
     use_case = CreateBookingUseCase(
-        SqlAlchemyBookingRepository(session_factory),
+        booking_repo,
         SqlAlchemyRoomRepository(session_factory),
         rules,
     )
@@ -63,6 +64,9 @@ def test_booking_persists_authorized_client_profile_and_links_it() -> None:
         assert profile.privacy_consent is True
         assert profile.consent_version == "DHARMA-DATA-v1"
         assert profile.email == "ana@example.com"
+
+    stored_booking = booking_repo.list_for_user("user-1")[0]
+    assert stored_booking.participant_name == "Ana Pérez"
 
 
 def test_booking_rejects_invalid_client_email() -> None:

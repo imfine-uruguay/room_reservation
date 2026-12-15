@@ -157,6 +157,8 @@ call_agent:
     inequívoca autoriza cancel_booking.
     Para "última" o "más reciente", usa get_latest_booking. Para todas o varias
     citas, usa list_my_bookings.
+    Cuando get_latest_booking devuelva participant, muestra ese nombre completo.
+    Nunca uses "(tu nombre)", placeholders ni nombres inventados.
 
     ERRORES Y TONO
     Si una herramienta devuelve error, explica el motivo en lenguaje sencillo y

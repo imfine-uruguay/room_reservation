@@ -57,6 +57,7 @@ def test_agent_prompt_includes_current_local_date(monkeypatch) -> None:
     assert "La agenda representa el tiempo del profesor Miguel." in prompt
     assert "No preguntes por la cantidad" in prompt
     assert "de participantes: toda cita tiene dos personas" in prompt
+    assert '"(tu nombre)"' in prompt
     assert "Producción Musical 🎶" in prompt
     assert "Producción Audiovisual 🎬" in prompt
     assert "Marketing 📣" in prompt

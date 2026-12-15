@@ -176,7 +176,8 @@ def build_agent_tools(
                 f"id={booking.id} room={booking.room_code} "
                 f"{booking.start_time.strftime(_DATETIME_FORMAT)} -> "
                 f"{booking.end_time.strftime('%H:%M')} title='{booking.title}' "
-                f"attendees={booking.attendees}"
+                f"attendees={booking.attendees} "
+                f"participant='{booking.participant_name or ''}'"
             )
         except (RuntimeError, SQLAlchemyError):
             return _system_failure("retrieve your latest booking")
