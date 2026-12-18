@@ -79,7 +79,7 @@ def test_web_ui_is_served(client) -> None:
     stylesheet = test_client.get("/static/styles.css")
     icons = [
         test_client.get(f"/icons/{name}.svg")
-        for name in ("myapp", "person", "response", "responsed")
+        for name in ("myapp", "person", "response", "responsed", "secretaria-avatar")
     ]
 
     assert response.status_code == 200
@@ -93,6 +93,7 @@ def test_web_ui_is_served(client) -> None:
     assert "almacenar mis datos personales" in response.text
     assert "proveedor de IA" in response.text
     assert 'id="message-input"' in response.text
+    assert 'rel="icon" type="image/svg+xml" href="/icons/secretaria-avatar.svg?v=2"' in response.text
     assert '/static/styles.css' in response.text
     assert stylesheet.status_code == 200
     assert "--paper: #F4F4F6" in stylesheet.text
